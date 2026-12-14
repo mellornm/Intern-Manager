@@ -4,6 +4,7 @@ Supports categorizing records as standard observations or critical incidents
 (e.g., sharps/needlestick injury, medical certificates) and attaching files (PDF/Images).
 """
 
+from pathlib import Path
 from typing import Callable, Optional
 from nicegui import ui
 
@@ -108,10 +109,10 @@ def open_observation_dialog(
                     ).classes("text-xs font-semibold text-rose-700")
 
                     async def handle_existing_upload(e):
-                        content = e.content.read()
-                        temp_file = TEMP_DIR / e.name
-                        with open(temp_file, "wb") as f:
-                            f.write(content)
+                        filename = Path(e.file.name).name
+                        temp_file = TEMP_DIR / filename
+                        await e.file.save(temp_file)
+                        old_attachment = obs_obj.attachment_path
                         try:
                             saved_name = service.save_attachment(
                                 original_path_str=str(temp_file),
@@ -120,6 +121,8 @@ def open_observation_dialog(
                             obs_obj.attachment_path = saved_name
                             obs_obj.is_incident = bool(incident_chk.value)
                             service.update_observation(obs_obj)
+                            if old_attachment and old_attachment != saved_name:
+                                service._delete_physical_attachment(old_attachment)
                             ui.notify("Documento anexado ao registro!", color="positive")
                             att_dialog.close()
                             refresh_observations()
@@ -335,22 +338,23 @@ def open_observation_dialog(
                     ).props("flat round dense size=xs color=blue-9")
 
                 async def handle_file_upload(e):
-                    content = e.content.read()
-                    temp_file = TEMP_DIR / e.name
-                    with open(temp_file, "wb") as f:
-                        f.write(content)
+                    filename = Path(e.file.name).name
+                    temp_file = TEMP_DIR / filename
+                    await e.file.save(temp_file)
 
                     try:
                         saved_name = service.save_attachment(
                             original_path_str=str(temp_file),
                             intern_name=intern.name,
                         )
+                        if uploaded_attachment["name"] and uploaded_attachment["name"] != saved_name:
+                            service._delete_physical_attachment(uploaded_attachment["name"])
                         uploaded_attachment["name"] = saved_name
-                        uploaded_attachment["original"] = e.name
-                        att_label.set_text(f"📎 Documento pronto para anexar: {e.name}")
+                        uploaded_attachment["original"] = filename
+                        att_label.set_text(f"📎 Documento pronto para anexar: {filename}")
                         attachment_badge_row.set_visibility(True)
                         ui.notify(
-                            f"Arquivo '{e.name}' carregado! Clique em Salvar Registro para confirmar.",
+                            f"Arquivo '{filename}' carregado! Clique em Salvar Registro para confirmar.",
                             color="positive",
                         )
                     except Exception as err:
@@ -423,7 +427,14 @@ def open_observation_dialog(
         ):
             ui.button("Fechar", on_click=dialog.close).props("flat no-caps color=grey-7")
 
-    if on_close:
-        dialog.on("hide", on_close)
+    def handle_dialog_hide():
+        if uploaded_attachment["name"]:
+            service._delete_physical_attachment(uploaded_attachment["name"])
+            uploaded_attachment["name"] = ""
+            uploaded_attachment["original"] = ""
+        if on_close:
+            on_close()
+
+    dialog.on("hide", handle_dialog_hide)
 
     dialog.open()

@@ -4,6 +4,7 @@ Refactored with a 12-column tabular card grid on desktop and touch-friendly
 responsive layout for tablet and mobile viewports.
 """
 
+from pathlib import Path
 from typing import List, Optional
 from nicegui import ui
 
@@ -58,13 +59,13 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
 
         # Hidden CSV uploader modal to avoid visual pollution in the header
         async def handle_csv_upload(e):
-            content = e.content.read()
-            temp_csv = TEMP_DIR / e.name
-            with open(temp_csv, "wb") as f:
-                f.write(content)
+            TEMP_DIR.mkdir(parents=True, exist_ok=True)
+            filename = Path(e.file.name).name
+            temp_csv = TEMP_DIR / filename
+            await e.file.save(temp_csv)
             try:
                 container.import_service.read_file(temp_csv)
-                ui.notify(f"Arquivo CSV '{e.name}' importado com sucesso!", color="positive")
+                ui.notify(f"Arquivo CSV '{filename}' importado com sucesso!", color="positive")
                 csv_dialog.close()
                 refresh_table()
             except Exception as err:
@@ -249,13 +250,17 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             refresh_table()
 
         def handle_export_excel():
+            TEMP_DIR.mkdir(parents=True, exist_ok=True)
             temp_xlsx = TEMP_DIR / "interns_database_export.xlsx"
             try:
                 container.export_service.export_to_excel(str(temp_xlsx))
+                data = temp_xlsx.read_bytes()
                 ui.notify("Planilha Excel gerada! Baixando arquivo...", color="positive")
-                ui.download(str(temp_xlsx), filename="interns_export.xlsx")
+                ui.download(data, filename="interns_export.xlsx")
             except Exception as e:
                 ui.notify(f"Erro ao exportar Excel: {e}", color="negative")
+            finally:
+                temp_xlsx.unlink(missing_ok=True)
 
         def handle_batch_reports():
             target_ids = list(state["selected_ids"])

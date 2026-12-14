@@ -82,7 +82,7 @@ def open_grade_dialog(
             total_label.set_text(f"{total_score:.1f} / {max_total:.1f} pts")
 
             ratio = (total_score / max_total) if max_total > 0 else 0.0
-            if ratio >= 0.7:
+            if ratio >= 0.6:
                 status_badge.set_text("Aprovado")
                 status_badge.props("color=green-7")
             elif ratio >= 0.5:

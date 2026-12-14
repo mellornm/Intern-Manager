@@ -3,6 +3,7 @@ Technical Visits dialog for NiceGUI with photo upload and preview.
 """
 
 from datetime import date
+from pathlib import Path
 from typing import Callable, Optional
 from nicegui import ui
 
@@ -26,6 +27,7 @@ def open_visit_dialog(
 
     photos_dir = USER_DATA_ROOT / "photos"
     photos_dir.mkdir(parents=True, exist_ok=True)
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-3xl p-6 dialog-card"):
         with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
@@ -120,28 +122,30 @@ def open_visit_dialog(
             uploaded_photo_filename = {"name": ""}
 
             async def handle_photo_upload(e):
-                content = e.content.read()
-                temp_file = TEMP_DIR / e.name
-                with open(temp_file, "wb") as f:
-                    f.write(content)
+                filename = Path(e.file.name).name
+                temp_file = TEMP_DIR / filename
+                await e.file.save(temp_file)
 
-                v_name = venue_dict.get(venue_select.value, "Local")
-                saved_name = service.save_photo(
-                    original_path_str=str(temp_file),
-                    intern_name=intern.name,
-                    venue_name=v_name,
-                    visit_date=date_input.value,
-                )
-                uploaded_photo_filename["name"] = saved_name
-                ui.notify(f"Foto '{e.name}' carregada com sucesso!", color="positive")
                 try:
+                    v_name = venue_dict.get(venue_select.value, "Local")
+                    saved_name = service.save_photo(
+                        original_path_str=str(temp_file),
+                        intern_name=intern.name,
+                        venue_name=v_name,
+                        visit_date=date_input.value,
+                    )
+                    if uploaded_photo_filename["name"] and uploaded_photo_filename["name"] != saved_name:
+                        service._delete_physical_photo(uploaded_photo_filename["name"])
+                    uploaded_photo_filename["name"] = saved_name
+                    ui.notify(f"Foto '{filename}' carregada com sucesso!", color="positive")
+                except Exception as err:
+                    ui.notify(f"Erro ao carregar foto: {err}", color="negative")
+                finally:
                     temp_file.unlink(missing_ok=True)
-                except Exception:
-                    pass
 
             with ui.row().classes("w-full items-center justify-between"):
                 with ui.row().classes("items-center gap-2"):
-                    ui.upload(
+                    photo_uploader = ui.upload(
                         label="Anexar Foto",
                         on_upload=handle_photo_upload,
                         auto_upload=True,
@@ -168,6 +172,7 @@ def open_visit_dialog(
                         service.add_new_visit(new_visit)
                         notes_input.value = ""
                         uploaded_photo_filename["name"] = ""
+                        photo_uploader.reset()
                         ui.notify("Visita técnica registrada com sucesso!", color="positive")
                         refresh_visits()
                     except Exception as e:
@@ -180,7 +185,13 @@ def open_visit_dialog(
         with ui.row().classes("w-full justify-end pt-3 border-t border-slate-200 mt-2"):
             ui.button("Fechar", on_click=dialog.close).props("flat color=grey")
 
-    if on_close:
-        dialog.on("hide", on_close)
+    def handle_dialog_hide():
+        if uploaded_photo_filename["name"]:
+            service._delete_physical_photo(uploaded_photo_filename["name"])
+            uploaded_photo_filename["name"] = ""
+        if on_close:
+            on_close()
+
+    dialog.on("hide", handle_dialog_hide)
 
     dialog.open()

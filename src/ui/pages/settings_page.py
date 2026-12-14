@@ -101,10 +101,15 @@ def render_settings_page(container: ServiceContainer):
                 update_logo_preview()
 
                 async def handle_logo_upload(e):
-                    content = e.content.read()
-                    destination = UPLOADS_DIR / "institution_logo.png"
-                    with open(destination, "wb") as f:
-                        f.write(content)
+                    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+                    ext = Path(e.file.name).suffix.lower() or ".png"
+                    destination = UPLOADS_DIR / f"institution_logo{ext}"
+                    old_lp = load_settings().get("logo_path", "")
+                    await e.file.save(destination)
+                    if old_lp:
+                        old_path = Path(old_lp)
+                        if old_path.exists() and old_path.resolve() != destination.resolve():
+                            old_path.unlink(missing_ok=True)
 
                     save_settings({"logo_path": str(destination)})
                     ui.notify("Logotipo atualizado com sucesso!", color="positive")
@@ -155,18 +160,22 @@ def render_settings_page(container: ServiceContainer):
                     ).classes("text-xs sm:text-sm text-slate-600")
 
                     def handle_excel_backup():
+                        TEMP_DIR.mkdir(parents=True, exist_ok=True)
                         temp_xlsx = TEMP_DIR / "backup_completo_intern_manager.xlsx"
                         try:
                             container.export_service.export_to_excel(str(temp_xlsx))
+                            data = temp_xlsx.read_bytes()
                             ui.notify(
                                 "Planilha completa gerada! Iniciando download...",
                                 color="positive",
                             )
                             ui.download(
-                                str(temp_xlsx), filename="backup_intern_manager.xlsx"
+                                data, filename="backup_intern_manager.xlsx"
                             )
                         except Exception as e:
                             ui.notify(f"Erro ao exportar banco: {e}", color="negative")
+                        finally:
+                            temp_xlsx.unlink(missing_ok=True)
 
                     with ui.card().classes(
                         "w-full p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 shadow-none flex-col sm:flex-row justify-between items-start sm:items-center gap-3"

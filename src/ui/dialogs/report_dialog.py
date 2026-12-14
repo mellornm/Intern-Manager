@@ -70,6 +70,7 @@ def open_report_dialog(
                     ui.badge(f"{len(visits)} visitas", color="blue-7")
 
         def handle_generate_pdf():
+            TEMP_DIR.mkdir(parents=True, exist_ok=True)
             safe_name = sanitize_filename(intern.name)
             ra_suffix = f"_{intern.registration_number}" if intern.registration_number else ""
             pdf_filename = f"Relatorio_{safe_name}{ra_suffix}.pdf"
@@ -87,12 +88,14 @@ def open_report_dialog(
                     observations=observations,
                     visits=visits,
                 )
-
+                data = pdf_path.read_bytes()
                 ui.notify("Relatório gerado com sucesso! Iniciando download...", color="positive")
-                ui.download(str(pdf_path), filename=pdf_filename)
+                ui.download(data, filename=pdf_filename)
                 dialog.close()
             except Exception as e:
                 ui.notify(f"Erro ao gerar relatório: {e}", color="negative")
+            finally:
+                pdf_path.unlink(missing_ok=True)
 
         with ui.row().classes("w-full justify-end gap-2 pt-3 border-t border-slate-200 mt-2"):
             ui.button("Cancelar", on_click=dialog.close).props("flat color=grey")
@@ -157,10 +160,13 @@ def export_batch_reports_zip(
                     pdf_temp.unlink(missing_ok=True)
 
         if generated_count > 0:
+            data = zip_path.read_bytes()
             ui.notify(f"{generated_count} relatórios empacotados com sucesso! Baixando arquivo ZIP...", color="positive")
-            ui.download(str(zip_path), filename=zip_filename)
+            ui.download(data, filename=zip_filename)
         else:
             ui.notify("Nenhum relatório foi gerado.", color="warning")
 
     except Exception as e:
         ui.notify(f"Erro ao gerar relatórios em lote: {e}", color="negative")
+    finally:
+        zip_path.unlink(missing_ok=True)

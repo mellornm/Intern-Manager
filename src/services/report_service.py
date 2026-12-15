@@ -15,6 +15,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from config import VERSION
 from core.models.document import Document
 from core.models.evaluation_criteria import EvaluationCriteria
 from core.models.grade import Grade
@@ -455,7 +456,7 @@ class ReportService:
         sig_elements.append(Spacer(1, 10 * mm))
         sig_elements.append(
             Paragraph(
-                f"Documento gerado eletronicamente em {date_emission} via Intern Manager Pro v3.1.1.<br/>Autenticidade sujeita a verificação.",
+                f"Documento gerado eletronicamente em {date_emission} via Intern Manager Pro v{VERSION}.<br/>Autenticidade sujeita a verificação.",
                 styles["SmallText"],
             )
         )

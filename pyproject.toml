@@ -1,6 +1,6 @@
 [project]
 name = "intern_manager"
-version = "2.1.0"
+version = "3.1.1"
 description = "A comprehensive web application for managing academic internships, evaluations, documents, and venue allocations."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -16,14 +16,10 @@ classifiers = [
 ]
 dependencies = [
     "alembic>=1.18.4",
-    "matplotlib>=3.10.8",
     "nicegui>=3.18.0",
     "openpyxl>=3.1.5",
-    "packaging>=25.0",
-    "pyinstaller>=6.17.0",
     "python-dotenv>=1.2.4",
     "reportlab>=4.4.10",
-    "requests>=2.32.5",
     "ruff>=0.14.9",
     "sqlalchemy>=2.0.48",
 ]

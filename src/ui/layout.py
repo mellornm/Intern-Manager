@@ -8,6 +8,7 @@ from contextlib import contextmanager
 
 from nicegui import ui
 
+from config import VERSION
 from ui.theme import apply_theme
 
 NAV_ITEMS = [
@@ -83,7 +84,7 @@ def page_layout(title: str, active_path: str = "/"):
                     ui.label("Coordenação de Estágios").classes(
                         "font-bold text-xs text-slate-100 tracking-wide uppercase"
                     )
-                    ui.label("Painel Acadêmico v3.1.1").classes(
+                    ui.label(f"Painel Acadêmico v{VERSION}").classes(
                         "text-[11px] text-slate-400"
                     )
 

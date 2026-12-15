@@ -24,7 +24,6 @@ from config import (
     VERSION,
 )
 from data.database import db_manager
-from services.migration_service import MigrationService
 from ui.context import get_container
 from ui.routes import register_routes
 from utils.seeder import seed_default_criteria
@@ -49,17 +48,10 @@ def get_csv_path() -> Optional[Path]:
 
 
 def startup_system():
-    """Bootstraps database, runs migrations, seeds criteria and consistency checks."""
+    """Bootstraps database, seeds criteria and runs consistency checks."""
     logger.info("=== SYSTEM STARTUP (InternManager Web NiceGUI) ===")
 
-    # 1. Run database migrations
-    try:
-        MigrationService.run_auto_migration()
-        logger.info("Database migrations executed successfully.")
-    except Exception as e:
-        logger.error("Failed to execute database migrations: %s", e)
-
-    # 2. Bootstrap tables if needed
+    # 1. Bootstrap tables if needed
     try:
         db_manager.create_tables()
         logger.info("Database tables verified/created.")
@@ -67,18 +59,18 @@ def startup_system():
         logger.critical("Failed to initialize database: %s", e)
         raise e
 
-    # 3. Initialize pure dependency injection container
+    # 2. Initialize pure dependency injection container
     container = get_container()
     logger.info("Service container initialized.")
 
-    # 4. Seed default evaluation criteria
+    # 3. Seed default evaluation criteria
     try:
         seed_default_criteria(container.criteria_service)
         logger.info("Default evaluation criteria seeded.")
     except Exception as e:
         logger.warning("Failed to seed default criteria: %s", e)
 
-    # 5. Check for automatic CSV import in imports folder
+    # 4. Check for automatic CSV import in imports folder
     csv_path = get_csv_path()
     if csv_path:
         try:
@@ -87,7 +79,7 @@ def startup_system():
         except Exception as e:
             logger.error("Failed to process auto-import CSV: %s", e)
 
-    # 6. Ensure document consistency for all interns
+    # 5. Ensure document consistency for all interns
     try:
         all_interns = container.intern_service.get_all_interns()
         for intern in all_interns:
@@ -99,7 +91,7 @@ def startup_system():
     except Exception as e:
         logger.warning("Document consistency check warning: %s", e)
 
-    # 7. Static file directories
+    # 6. Static file directories
     photos_dir = USER_DATA_ROOT / "photos"
     photos_dir.mkdir(parents=True, exist_ok=True)
     attachments_dir = USER_DATA_ROOT / "attachments"
@@ -110,7 +102,7 @@ def startup_system():
     app.add_static_files("/attachments", str(attachments_dir))
     app.add_static_files("/uploads", str(UPLOADS_DIR))
 
-    # 8. Register all Web routes
+    # 7. Register all Web routes
     register_routes()
 
 

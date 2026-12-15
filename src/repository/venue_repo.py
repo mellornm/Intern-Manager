@@ -1,4 +1,4 @@
-from typing import List, Optional, Any
+from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -14,12 +14,11 @@ class VenueRepository:
     with managed session lifecycle.
     """
 
-    def __init__(self, db: Optional[Any] = None, session: Optional[Session] = None):
+    def __init__(self, session: Optional[Session] = None):
         """
         Initializes the repository.
 
         Args:
-            db (Optional[Any]): Legacy db connector (ignored but kept for compatibility).
             session (Optional[Session]): An active SQLAlchemy session.
         """
         self._session = session

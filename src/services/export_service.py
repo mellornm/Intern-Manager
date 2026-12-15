@@ -12,13 +12,8 @@ class ExportService:
     openpyxl to generate a styled spreadsheet.
     """
 
-    def __init__(self, db=None):
-        """
-        Initializes the export service.
-
-        Args:
-            db: Legacy parameter kept for compatibility with main.py.
-        """
+    def __init__(self):
+        """Initializes the export service."""
         self.engine = db_manager.engine
 
     def export_to_excel(self, filepath: str):

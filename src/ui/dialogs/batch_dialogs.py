@@ -4,6 +4,7 @@ Batch Operations Dialogs (Collective Document Approval & Group Supervision Meeti
 
 from datetime import date
 from typing import Callable, List, Optional
+
 from nicegui import ui
 
 from core.constants import DEFAULT_DOCUMENTS_LIST
@@ -65,9 +66,6 @@ def open_batch_document_dialog(
 
                     if matched_doc and matched_doc.document_id:
                         matched_doc.status = "Aprovado"
-                        matched_doc.feedback = (
-                            "Aprovado em lote via painel de coordenação."
-                        )
                         document_service.update_document(matched_doc)
                     else:
                         # Create and approve
@@ -75,7 +73,7 @@ def open_batch_document_dialog(
                             intern_id=intern_id,
                             document_name=doc_name,
                             status="Aprovado",
-                            feedback="Aprovado em lote via painel de coordenação.",
+                            feedback=None,
                         )
                         document_service.add_new_document(new_doc)
 

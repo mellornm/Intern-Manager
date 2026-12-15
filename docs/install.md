@@ -1,57 +1,69 @@
-﻿# Download e Instalação
+﻿# Instalação e Execução
 
-O **Intern Manager Pro** foi projetado para ser o mais simples possível. Ele é uma aplicação *portable* (portátil), o que significa que **não requer instalação**. Todo o ambiente de execução e o banco de dados já estão embutidos no sistema para rodar direto da pasta.
-
-<div align="center" markdown style="margin-top: 40px; margin-bottom: 40px;">
-
-[ :fontawesome-brands-windows: Baixar para Windows ](https://github.com/mellornm/Intern-Manager/releases/latest/download/InternManager_Win.zip){ .md-button .md-button--primary style="font-size: 1.2rem; margin: 10px;" }
-
-[ :fontawesome-brands-apple: Baixar para Mac ](https://github.com/mellornm/Intern-Manager/releases/latest/download/InternManager_Mac.zip){ .md-button style="font-size: 1.2rem; margin: 10px;" }
-
-</div>
+O **Intern Manager Pro** funciona atualmente como uma **aplicação web** executada via servidor local ou em rede interna com Python e `uv`, acessível pelo navegador em qualquer computador, tablet ou celular da rede.
 
 ---
 
-## 💻 Instruções para Windows
+## Pré-requisitos
 
-1. Clique no botão azul acima para baixar o arquivo `.zip`.
-2. Após o download, clique com o botão direito no arquivo e selecione **Extrair Tudo...**
-3. Mova a pasta extraída para um local seguro no seu computador (como a pasta *Documentos*).
-4. Entre na pasta e dê um duplo clique em `InternManager.exe`.
-
-!!! tip "Dica: Crie um atalho"
-    Para facilitar o uso diário, clique com o botão direito no arquivo `InternManager.exe`, vá em **Enviar para** e escolha **Área de trabalho (criar atalho)**.
+* **Python 3.13+**
+* **[uv](https://docs.astral.sh/uv/)** (gerenciador de pacotes e ambientes Python)
+* **Git**
 
 ---
 
-## 🍎 Instruções para macOS
+## Como Executar o Projeto
 
-1. Clique no botão de download para Mac acima.
-2. Dê um duplo clique no arquivo `.zip` baixado para extraí-lo.
-3. Arraste o aplicativo `InternManager.app` para a sua pasta de **Aplicativos**.
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/mellornm/Intern-Manager.git
+   cd Intern-Manager
+   ```
 
-!!! warning "Atenção: Segurança do macOS (Gatekeeper)"
-    Na primeira vez que você for abrir o sistema, o Mac pode exibir um aviso de segurança. Para contornar isso (necessário apenas uma vez):
-    
-    1. Não dê duplo clique normal.
-    2. Clique com o **botão direito** (ou segure `Control` e clique) no `InternManager.app`.
-    3. Selecione **Abrir** no menu.
-    4. Confirme clicando em **Abrir** novamente na caixa de diálogo que aparecer.
+2. **Instale as dependências:**
+   ```bash
+   uv sync
+   ```
+
+3. **Aplique as migrações do banco de dados (primeira execução ou após atualizações):**
+   ```bash
+   uv run alembic upgrade head
+   ```
+
+4. **Inicie o servidor web:**
+   ```bash
+   uv run python src/main.py
+   ```
+
+5. **Acesse no navegador:**
+   * Por padrão, o servidor sobe em `http://localhost:8096` (configurável via variáveis `APP_HOST` e `APP_PORT` no arquivo `.env`).
 
 ---
 
-## 🔄 Como Atualizar o Sistema
+## Variáveis de Ambiente (`.env`)
 
-Quando uma nova versão for lançada, você pode atualizar o sistema de forma segura **sem perder os dados cadastrados**. 
+Você pode personalizar a execução criando um arquivo `.env` na raiz do projeto:
 
-O Intern Manager Pro salva seu banco de dados em uma pasta protegida do sistema operacional, totalmente separada da pasta do aplicativo.
+```env
+APP_HOST=0.0.0.0
+APP_PORT=8096
+APP_STORAGE_SECRET=sua-chave-secreta
+APP_RELOAD=false
+```
 
-**Siga estes passos para atualizar:**
+---
 
-1. **Faça um Backup (Recomendado):** Abra a sua versão atual, vá no botão de *Configurações* (engrenagem) e clique em *Backup de Fotos* e *Exportar Excel*.
-2. Exclua a pasta da versão antiga do seu computador (ou envie o `.app` para a lixeira no Mac).
-3. Baixe a versão mais recente e extraia os arquivos normalmente.
-4. Ao abrir a versão nova, o sistema reconhecerá seu banco de dados antigo automaticamente.
+## Dados, Backups e Atualizações
 
-!!! info "Migração Automática"
-    Se a nova versão contiver novos recursos (como novas tabelas e gráficos), o banco de dados será atualizado silenciosamente logo na primeira inicialização, mantendo todos os seus registros antigos perfeitamente intactos.
+O banco de dados SQLite (`data/interns.db`), as fotos de visitas (`data/photos/`), os anexos (`data/attachments/`) e o arquivo de configurações (`data/settings.json`) ficam armazenados na pasta `data/` do projeto.
+
+**Para atualizar o sistema com segurança:**
+
+1. Na página **Configurações** (`/settings`), faça um **Backup do Banco de Dados** antes de atualizar (ou exporte a base em Excel na página **Estagiários**).
+2. Baixe as atualizações do repositório:
+   ```bash
+   git pull
+   uv sync
+   uv run alembic upgrade head
+   ```
+3. Reinicie o servidor (`uv run python src/main.py`).

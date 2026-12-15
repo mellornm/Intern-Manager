@@ -94,7 +94,9 @@ class DatabaseManager:
                                 "ALTER TABLE observations ADD COLUMN attachment_path VARCHAR"
                             )
                         )
-                        logger.info("Added 'attachment_path' column to observations table.")
+                        logger.info(
+                            "Added 'attachment_path' column to observations table."
+                        )
         except Exception as e:
             logger.warning("Schema column check warning: %s", e)
 

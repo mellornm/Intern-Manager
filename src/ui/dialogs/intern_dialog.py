@@ -22,7 +22,9 @@ def open_intern_dialog(
 ):
     """Opens dialog to create or edit an intern."""
     is_edit = intern is not None
-    dialog_title = "Editar Cadastro do Estagiário" if is_edit else "Novo Cadastro de Estagiário"
+    dialog_title = (
+        "Editar Cadastro do Estagiário" if is_edit else "Novo Cadastro de Estagiário"
+    )
     dialog_subtitle = (
         f"Atualizando dados acadêmicos e contratuais de {intern.name}"
         if is_edit and intern
@@ -31,7 +33,9 @@ def open_intern_dialog(
 
     venues = venue_service.get_all()
     venue_options = {0: "Não alocado (Definir posteriormente)"}
-    venue_options.update({v.venue_id: v.venue_name for v in venues if v.venue_id is not None})
+    venue_options.update(
+        {v.venue_id: v.venue_name for v in venues if v.venue_id is not None}
+    )
 
     terms = [f"{y}/{s}" for y in range(2025, 2031) for s in (1, 2)]
 
@@ -41,7 +45,9 @@ def open_intern_dialog(
     init_email = intern.email if is_edit and intern else ""
     init_phone = intern.phone if is_edit and intern else ""
     init_venue_id = intern.venue_id if (is_edit and intern and intern.venue_id) else 0
-    init_term = intern.term if (is_edit and intern and intern.term in terms) else terms[0]
+    init_term = (
+        intern.term if (is_edit and intern and intern.term in terms) else terms[0]
+    )
     init_hours = intern.working_hours if is_edit and intern else ""
     init_days = intern.working_days if is_edit and intern else ""
     init_active = intern.is_active if is_edit and intern else True
@@ -57,8 +63,11 @@ def open_intern_dialog(
         else date.today().replace(month=min(date.today().month + 6, 12)).isoformat()
     )
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         # Modal Header
         with ui.row().classes(
@@ -82,7 +91,9 @@ def open_intern_dialog(
         with ui.column().classes("w-full px-6 py-5 gap-5 max-h-[75vh] overflow-y-auto"):
             # SECTION 1: Identificação & Contato
             with ui.column().classes("w-full gap-3"):
-                with ui.row().classes("items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"):
+                with ui.row().classes(
+                    "items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"
+                ):
                     ui.icon("badge", size="16px")
                     ui.label("1. Identificação e Contato")
 
@@ -131,7 +142,9 @@ def open_intern_dialog(
                             placeholder="(11) 99999-8888",
                         )
                         .classes("sm:col-span-5 w-full")
-                        .props('outlined dense hide-bottom-space mask="(##) #####-####" unmasked-value')
+                        .props(
+                            'outlined dense hide-bottom-space mask="(##) #####-####" unmasked-value'
+                        )
                     )
                     with phone_input.add_slot("prepend"):
                         ui.icon("phone", size="xs").classes("text-slate-400")
@@ -140,7 +153,9 @@ def open_intern_dialog(
 
             # SECTION 2: Alocação e Vínculo Acadêmico
             with ui.column().classes("w-full gap-3"):
-                with ui.row().classes("items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"):
+                with ui.row().classes(
+                    "items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"
+                ):
                     ui.icon("domain", size="16px")
                     ui.label("2. Alocação e Vínculo Acadêmico")
 
@@ -173,7 +188,9 @@ def open_intern_dialog(
 
             # SECTION 3: Cronograma e Carga Horária
             with ui.column().classes("w-full gap-3"):
-                with ui.row().classes("items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"):
+                with ui.row().classes(
+                    "items-center gap-1.5 text-xs font-bold text-blue-800 uppercase tracking-wider"
+                ):
                     ui.icon("schedule", size="16px")
                     ui.label("3. Vigência e Escala de Estágio")
 
@@ -186,7 +203,9 @@ def open_intern_dialog(
                     with start_input.add_slot("prepend"):
                         ui.icon("flight_takeoff", size="xs").classes("text-slate-400")
                     with start_input.add_slot("append"):
-                        ui.icon("event", size="xs").classes("cursor-pointer text-primary")
+                        ui.icon("event", size="xs").classes(
+                            "cursor-pointer text-primary"
+                        )
                         with ui.menu().props(" no-parent-event"):
                             ui.date().bind_value(start_input)
 
@@ -198,7 +217,9 @@ def open_intern_dialog(
                     with end_input.add_slot("prepend"):
                         ui.icon("flight_land", size="xs").classes("text-slate-400")
                     with end_input.add_slot("append"):
-                        ui.icon("event", size="xs").classes("cursor-pointer text-primary")
+                        ui.icon("event", size="xs").classes(
+                            "cursor-pointer text-primary"
+                        )
                         with ui.menu().props(" no-parent-event"):
                             ui.date().bind_value(end_input)
 
@@ -320,7 +341,9 @@ def open_intern_dialog(
                 )
                 try:
                     intern_service.add_new_intern(new_intern)
-                    ui.notify(f"Estagiário {name} cadastrado com sucesso!", color="positive")
+                    ui.notify(
+                        f"Estagiário {name} cadastrado com sucesso!", color="positive"
+                    )
                     dialog.close()
                     if on_success:
                         on_success()
@@ -331,7 +354,9 @@ def open_intern_dialog(
         with ui.row().classes(
             "w-full px-6 py-3.5 bg-slate-50 border-t border-slate-200 justify-end items-center gap-2"
         ):
-            ui.button("Cancelar", on_click=dialog.close).props("flat no-caps color=grey-7")
+            ui.button("Cancelar", on_click=dialog.close).props(
+                "flat no-caps color=grey-7"
+            )
             ui.button(
                 "Salvar Alterações" if is_edit else "Cadastrar Estagiário",
                 icon="check",

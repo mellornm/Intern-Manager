@@ -26,8 +26,11 @@ def open_observation_dialog(
     attachments_dir.mkdir(parents=True, exist_ok=True)
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         # Modal Header
         with ui.row().classes(
@@ -51,7 +54,9 @@ def open_observation_dialog(
                 "flat round dense size=sm color=grey-7"
             )
 
-        with ui.column().classes("w-full px-5 sm:px-6 py-4 gap-4 max-h-[80vh] overflow-y-auto"):
+        with ui.column().classes(
+            "w-full px-5 sm:px-6 py-4 gap-4 max-h-[80vh] overflow-y-auto"
+        ):
             # Container for observation/incident timeline
             timeline_container = ui.column().classes("w-full gap-2.5")
 
@@ -63,10 +68,13 @@ def open_observation_dialog(
 
                 ext = file_path.suffix.lower()
                 if ext in IMAGE_EXTENSIONS:
-                    with ui.dialog() as p_dialog, ui.card().classes(
-                        "p-4 rounded-2xl max-w-2xl w-full"
+                    with (
+                        ui.dialog() as p_dialog,
+                        ui.card().classes("p-4 rounded-2xl max-w-2xl w-full"),
                     ):
-                        with ui.row().classes("w-full justify-between items-center pb-2"):
+                        with ui.row().classes(
+                            "w-full justify-between items-center pb-2"
+                        ):
                             ui.label("Visualização do Anexo").classes(
                                 "font-bold text-slate-800 text-sm"
                             )
@@ -81,15 +89,18 @@ def open_observation_dialog(
                                 ui.button(icon="close", on_click=p_dialog.close).props(
                                     "flat round dense size=sm"
                                 )
-                        ui.image(file_path).classes("rounded-lg max-h-96 object-contain")
+                        ui.image(file_path).classes(
+                            "rounded-lg max-h-96 object-contain"
+                        )
                     p_dialog.open()
                 else:
                     ui.notify("Iniciando download do documento anexo...", color="info")
                     ui.download(str(file_path), filename=filename)
 
             def open_attach_to_existing_dialog(obs_obj: Observation):
-                with ui.dialog() as att_dialog, ui.card().classes(
-                    "p-5 rounded-2xl max-w-md w-full gap-3"
+                with (
+                    ui.dialog() as att_dialog,
+                    ui.card().classes("p-5 rounded-2xl max-w-md w-full gap-3"),
                 ):
                     with ui.row().classes("w-full justify-between items-center"):
                         ui.label("Anexar Documento ao Registro").classes(
@@ -123,11 +134,15 @@ def open_observation_dialog(
                             service.update_observation(obs_obj)
                             if old_attachment and old_attachment != saved_name:
                                 service._delete_physical_attachment(old_attachment)
-                            ui.notify("Documento anexado ao registro!", color="positive")
+                            ui.notify(
+                                "Documento anexado ao registro!", color="positive"
+                            )
                             att_dialog.close()
                             refresh_observations()
                         except Exception as err:
-                            ui.notify(f"Erro ao anexar arquivo: {err}", color="negative")
+                            ui.notify(
+                                f"Erro ao anexar arquivo: {err}", color="negative"
+                            )
                         finally:
                             temp_file.unlink(missing_ok=True)
 
@@ -216,7 +231,9 @@ def open_observation_dialog(
                                 with ui.row().classes("items-center gap-1"):
                                     ui.button(
                                         icon="warning_amber" if not is_inc else "notes",
-                                        on_click=lambda o=obs: toggle_incident_status(o),
+                                        on_click=lambda o=obs: toggle_incident_status(
+                                            o
+                                        ),
                                     ).props(
                                         "flat round dense size=xs color=amber-9"
                                     ).tooltip(
@@ -232,7 +249,9 @@ def open_observation_dialog(
                                         ),
                                     ).props(
                                         "flat round dense size=xs color=primary"
-                                    ).tooltip("Anexar / Substituir Documento neste registro")
+                                    ).tooltip(
+                                        "Anexar / Substituir Documento neste registro"
+                                    )
 
                                     ui.button(
                                         icon="delete_outline",
@@ -259,7 +278,9 @@ def open_observation_dialog(
                                             "text-xs font-semibold text-slate-700 truncate max-w-xs"
                                         )
                                     with ui.row().classes("items-center gap-1"):
-                                        if (attachments_dir / att_name).suffix.lower() in IMAGE_EXTENSIONS:
+                                        if (
+                                            attachments_dir / att_name
+                                        ).suffix.lower() in IMAGE_EXTENSIONS:
                                             ui.button(
                                                 "Visualizar",
                                                 icon="visibility",
@@ -333,9 +354,9 @@ def open_observation_dialog(
                         uploaded_attachment["original"] = ""
                         attachment_badge_row.set_visibility(False)
 
-                    ui.button(
-                        icon="close", on_click=clear_pending_attachment
-                    ).props("flat round dense size=xs color=blue-9")
+                    ui.button(icon="close", on_click=clear_pending_attachment).props(
+                        "flat round dense size=xs color=blue-9"
+                    )
 
                 async def handle_file_upload(e):
                     filename = Path(e.file.name).name
@@ -347,11 +368,18 @@ def open_observation_dialog(
                             original_path_str=str(temp_file),
                             intern_name=intern.name,
                         )
-                        if uploaded_attachment["name"] and uploaded_attachment["name"] != saved_name:
-                            service._delete_physical_attachment(uploaded_attachment["name"])
+                        if (
+                            uploaded_attachment["name"]
+                            and uploaded_attachment["name"] != saved_name
+                        ):
+                            service._delete_physical_attachment(
+                                uploaded_attachment["name"]
+                            )
                         uploaded_attachment["name"] = saved_name
                         uploaded_attachment["original"] = filename
-                        att_label.set_text(f"📎 Documento pronto para anexar: {filename}")
+                        att_label.set_text(
+                            f"📎 Documento pronto para anexar: {filename}"
+                        )
                         attachment_badge_row.set_visibility(True)
                         ui.notify(
                             f"Arquivo '{filename}' carregado! Clique em Salvar Registro para confirmar.",
@@ -404,9 +432,7 @@ def open_observation_dialog(
                             uploaded_attachment["name"] = ""
                             uploaded_attachment["original"] = ""
                             attachment_badge_row.set_visibility(False)
-                            ui.notify(
-                                "Registro salvo com sucesso!", color="positive"
-                            )
+                            ui.notify("Registro salvo com sucesso!", color="positive")
                             refresh_observations()
                         except Exception as e:
                             ui.notify(f"Erro ao salvar: {e}", color="negative")
@@ -425,7 +451,9 @@ def open_observation_dialog(
         with ui.row().classes(
             "w-full px-6 py-3 bg-slate-50 border-t border-slate-200 justify-end"
         ):
-            ui.button("Fechar", on_click=dialog.close).props("flat no-caps color=grey-7")
+            ui.button("Fechar", on_click=dialog.close).props(
+                "flat no-caps color=grey-7"
+            )
 
     def handle_dialog_hide():
         if uploaded_attachment["name"]:

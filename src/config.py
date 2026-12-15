@@ -97,10 +97,11 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 # Web Server Configuration
 APP_HOST = os.getenv("APP_HOST", "0.0.0.0")
 APP_PORT = int(os.getenv("APP_PORT", "8096"))
-APP_STORAGE_SECRET = os.getenv("APP_STORAGE_SECRET", "intern-manager-secret-key-change-in-production")
+APP_STORAGE_SECRET = os.getenv(
+    "APP_STORAGE_SECRET", "intern-manager-secret-key-change-in-production"
+)
 APP_RELOAD = os.getenv("APP_RELOAD", "false").lower() in ("true", "1", "yes")
 
 # Version
 VERSION = "2.1.0"
 REPO_URL = "https://api.github.com/repos/mellornm/Intern-Manager/releases/latest"
-

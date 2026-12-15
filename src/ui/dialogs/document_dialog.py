@@ -27,13 +27,21 @@ def open_document_dialog(
 ):
     """Opens modal to manage and audit documents for a given intern."""
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-4xl p-6 dialog-card"):
-        with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
+        with ui.row().classes(
+            "w-full items-center justify-between pb-3 border-b border-slate-200"
+        ):
             with ui.row().classes("items-center gap-2"):
                 ui.icon("folder_shared", color="primary", size="md")
                 with ui.column().classes("gap-0"):
-                    ui.label(f"Documentos: {intern.name}").classes("text-xl font-bold text-slate-800")
-                    ui.label(f"RA: {intern.registration_number or 'N/A'}").classes("text-xs text-slate-500")
-            ui.button(icon="close", on_click=dialog.close).props("flat round dense size=sm")
+                    ui.label(f"Documentos: {intern.name}").classes(
+                        "text-xl font-bold text-slate-800"
+                    )
+                    ui.label(f"RA: {intern.registration_number or 'N/A'}").classes(
+                        "text-xs text-slate-500"
+                    )
+            ui.button(icon="close", on_click=dialog.close).props(
+                "flat round dense size=sm"
+            )
 
         # Container for the document list table
         table_container = ui.column().classes("w-full gap-4 pt-2")
@@ -61,25 +69,38 @@ def open_document_dialog(
                             on_click=lambda: open_add_doc_dialog(),
                         ).props("flat color=primary size=sm")
 
-                    ui.label(f"Total: {len(docs)} documentos").classes("text-xs text-slate-500")
+                    ui.label(f"Total: {len(docs)} documentos").classes(
+                        "text-xs text-slate-500"
+                    )
 
                 if not docs:
                     with ui.column().classes("w-full items-center py-8 gap-2"):
                         ui.icon("description", size="xl").classes("text-slate-300")
-                        ui.label("Nenhum documento registrado para este aluno.").classes("text-slate-500")
-                        ui.button("Gerar Kit Padrão", on_click=lambda: handle_generate_defaults()).props("color=primary size=sm")
+                        ui.label(
+                            "Nenhum documento registrado para este aluno."
+                        ).classes("text-slate-500")
+                        ui.button(
+                            "Gerar Kit Padrão",
+                            on_click=lambda: handle_generate_defaults(),
+                        ).props("color=primary size=sm")
                     return
 
                 # Render documents list
                 with ui.column().classes("w-full gap-2"):
                     for d in docs:
-                        with ui.card().classes("w-full p-3 flex-row items-center justify-between border border-slate-200"):
+                        with ui.card().classes(
+                            "w-full p-3 flex-row items-center justify-between border border-slate-200"
+                        ):
                             with ui.row().classes("items-center gap-3"):
                                 ui.icon("insert_drive_file", color="primary", size="sm")
                                 with ui.column().classes("gap-0"):
-                                    ui.label(d.document_name).classes("font-semibold text-slate-800 text-sm")
+                                    ui.label(d.document_name).classes(
+                                        "font-semibold text-slate-800 text-sm"
+                                    )
                                     if d.feedback:
-                                        ui.label(f"Parecer: {d.feedback}").classes("text-xs text-red-600 font-medium")
+                                        ui.label(f"Parecer: {d.feedback}").classes(
+                                            "text-xs text-red-600 font-medium"
+                                        )
 
                             with ui.row().classes("items-center gap-3"):
                                 create_status_badge(d.status or "Pendente")
@@ -91,8 +112,12 @@ def open_document_dialog(
 
                                 ui.button(
                                     icon="delete",
-                                    on_click=lambda doc_id=d.document_id: handle_delete_doc(doc_id),
-                                ).props("flat round dense size=sm color=negative").tooltip("Excluir Documento")
+                                    on_click=lambda doc_id=d.document_id: handle_delete_doc(
+                                        doc_id
+                                    ),
+                                ).props(
+                                    "flat round dense size=sm color=negative"
+                                ).tooltip("Excluir Documento")
 
         def handle_generate_defaults():
             if intern.intern_id:
@@ -109,7 +134,9 @@ def open_document_dialog(
         def open_add_doc_dialog():
             with ui.dialog() as add_dialog, ui.card().classes("p-5 dialog-card w-96"):
                 ui.label("Novo Documento").classes("font-bold text-lg text-slate-800")
-                name_input = ui.input("Nome do Documento", placeholder="Ex: Termo Aditivo").classes("w-full")
+                name_input = ui.input(
+                    "Nome do Documento", placeholder="Ex: Termo Aditivo"
+                ).classes("w-full")
 
                 def confirm_add():
                     val = (name_input.value or "").strip()
@@ -128,15 +155,26 @@ def open_document_dialog(
                         refresh_docs()
 
                 with ui.row().classes("w-full justify-end gap-2 pt-3"):
-                    ui.button("Cancelar", on_click=add_dialog.close).props("flat color=grey")
+                    ui.button("Cancelar", on_click=add_dialog.close).props(
+                        "flat color=grey"
+                    )
                     ui.button("Adicionar", on_click=confirm_add).props("color=primary")
             add_dialog.open()
 
         def open_audit_subdialog(doc):
-            with ui.dialog() as audit_dialog, ui.card().classes("p-6 dialog-card w-full max-w-lg"):
-                with ui.row().classes("w-full items-center justify-between pb-2 border-b border-slate-200"):
-                    ui.label(f"Auditoria: {doc.document_name}").classes("font-bold text-slate-800 text-base")
-                    ui.button(icon="close", on_click=audit_dialog.close).props("flat round dense size=sm")
+            with (
+                ui.dialog() as audit_dialog,
+                ui.card().classes("p-6 dialog-card w-full max-w-lg"),
+            ):
+                with ui.row().classes(
+                    "w-full items-center justify-between pb-2 border-b border-slate-200"
+                ):
+                    ui.label(f"Auditoria: {doc.document_name}").classes(
+                        "font-bold text-slate-800 text-base"
+                    )
+                    ui.button(icon="close", on_click=audit_dialog.close).props(
+                        "flat round dense size=sm"
+                    )
 
                 status_select = ui.select(
                     label="Decisão de Conformidade",
@@ -170,13 +208,21 @@ def open_document_dialog(
                         doc.status = chosen_status
                         doc.feedback = chosen_feedback
                         service.update_document(doc)
-                        ui.notify(f"Documento marcado como {chosen_status}!", color="positive")
+                        ui.notify(
+                            f"Documento marcado como {chosen_status}!", color="positive"
+                        )
                         audit_dialog.close()
                         refresh_docs()
 
-                with ui.row().classes("w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"):
-                    ui.button("Cancelar", on_click=audit_dialog.close).props("flat color=grey")
-                    ui.button("Salvar Decisão", icon="done", on_click=confirm_audit).props("color=primary")
+                with ui.row().classes(
+                    "w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"
+                ):
+                    ui.button("Cancelar", on_click=audit_dialog.close).props(
+                        "flat color=grey"
+                    )
+                    ui.button(
+                        "Salvar Decisão", icon="done", on_click=confirm_audit
+                    ).props("color=primary")
 
             audit_dialog.open()
 

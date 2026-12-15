@@ -23,15 +23,15 @@ COLORS = {
 GLOBAL_CSS = f"""
     body {{
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background-color: {COLORS['light']};
-        color: {COLORS['dark']};
+        background-color: {COLORS["light"]};
+        color: {COLORS["dark"]};
     }}
     .nicegui-content {{
         padding: 0 !important;
     }}
     .card-shadow {{
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-        border: 1px solid {COLORS['border']};
+        border: 1px solid {COLORS["border"]};
         border-radius: 8px;
         background-color: #FFFFFF;
     }}
@@ -48,4 +48,5 @@ GLOBAL_CSS = f"""
 def apply_theme():
     """Applies global CSS styles to the current NiceGUI page."""
     from nicegui import ui
+
     ui.add_head_html(f"<style>{GLOBAL_CSS}</style>")

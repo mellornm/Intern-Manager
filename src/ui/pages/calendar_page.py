@@ -43,7 +43,9 @@ def render_calendar_page(container: ServiceContainer):
         }
 
         # Header with navigation
-        with ui.row().classes("w-full justify-between items-start sm:items-center gap-3 flex-wrap"):
+        with ui.row().classes(
+            "w-full justify-between items-start sm:items-center gap-3 flex-wrap"
+        ):
             with ui.column().classes("gap-0.5"):
                 ui.label("Calendário de Supervisão").classes(
                     "text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
@@ -84,7 +86,9 @@ def render_calendar_page(container: ServiceContainer):
             m = state["month"]
             month_label.set_text(f"{MONTH_NAMES_PT[m]} {y}")
 
-            meetings_list: List[Meeting] = container.meeting_service.get_calendar_events(m, y)
+            meetings_list: List[Meeting] = (
+                container.meeting_service.get_calendar_events(m, y)
+            )
             visits_list: List[Visit] = container.visit_service.get_calendar_events(m, y)
 
             events_by_date: Dict[str, Dict[str, List]] = {}
@@ -111,13 +115,21 @@ def render_calendar_page(container: ServiceContainer):
                 ):
                     with ui.row().classes("items-center gap-3 sm:gap-4 flex-wrap"):
                         with ui.row().classes("items-center gap-1.5"):
-                            ui.element("span").classes("w-2.5 h-2.5 rounded-full bg-blue-600")
+                            ui.element("span").classes(
+                                "w-2.5 h-2.5 rounded-full bg-blue-600"
+                            )
                             ui.label("Reunião").classes("text-slate-600 font-medium")
                         with ui.row().classes("items-center gap-1.5"):
-                            ui.element("span").classes("w-2.5 h-2.5 rounded-full bg-emerald-600")
-                            ui.label("Visita Técnica").classes("text-slate-600 font-medium")
+                            ui.element("span").classes(
+                                "w-2.5 h-2.5 rounded-full bg-emerald-600"
+                            )
+                            ui.label("Visita Técnica").classes(
+                                "text-slate-600 font-medium"
+                            )
                         with ui.row().classes("items-center gap-1.5"):
-                            ui.element("span").classes("w-2.5 h-2.5 rounded-full bg-amber-500")
+                            ui.element("span").classes(
+                                "w-2.5 h-2.5 rounded-full bg-amber-500"
+                            )
                             ui.label("Ambos").classes("text-slate-600 font-medium")
 
                 with ui.grid(columns=7).classes(
@@ -161,13 +173,16 @@ def render_calendar_page(container: ServiceContainer):
                                 )
 
                             with ui.card().classes(card_classes) as day_card:
+
                                 def select_day(d=day_iso):
                                     state["selected_date"] = d
                                     refresh_calendar()
 
                                 day_card.on("click", select_day)
 
-                                with ui.row().classes("w-full justify-between items-center"):
+                                with ui.row().classes(
+                                    "w-full justify-between items-center"
+                                ):
                                     lbl_day = ui.label(str(day_date.day)).classes(
                                         "text-[11px] sm:text-xs font-bold"
                                     )
@@ -196,7 +211,9 @@ def render_calendar_page(container: ServiceContainer):
                                         ).classes("text-[10px] px-1.5 py-0.5 font-bold")
 
             render_day_details(
-                events_by_date.get(state["selected_date"], {"meetings": [], "visits": []})
+                events_by_date.get(
+                    state["selected_date"], {"meetings": [], "visits": []}
+                )
             )
 
         def render_day_details(day_events):
@@ -213,7 +230,12 @@ def render_calendar_page(container: ServiceContainer):
                     "w-full justify-between items-center pb-2.5 border-b border-slate-100"
                 ):
                     with ui.row().classes("items-center gap-2"):
-                        ui.avatar("event_note", color="blue-1", text_color="primary", size="sm")
+                        ui.avatar(
+                            "event_note",
+                            color="blue-1",
+                            text_color="primary",
+                            size="sm",
+                        )
                         with ui.column().classes("gap-0"):
                             ui.label(f"Agenda de {formatted_date}").classes(
                                 "font-bold text-slate-900 text-sm"
@@ -245,14 +267,20 @@ def render_calendar_page(container: ServiceContainer):
                             intern_name = (
                                 intern.name if intern else f"Aluno ID {m.intern_id}"
                             )
-                            status_txt = "Presente" if m.is_intern_present else "Ausente"
+                            status_txt = (
+                                "Presente" if m.is_intern_present else "Ausente"
+                            )
                             status_col = "green-1" if m.is_intern_present else "red-1"
-                            status_txt_col = "green-9" if m.is_intern_present else "red-9"
+                            status_txt_col = (
+                                "green-9" if m.is_intern_present else "red-9"
+                            )
 
                             with ui.card().classes(
                                 "w-full p-3 bg-blue-50/40 border border-blue-200/70 rounded-xl shadow-none gap-1"
                             ):
-                                with ui.row().classes("w-full justify-between items-center"):
+                                with ui.row().classes(
+                                    "w-full justify-between items-center"
+                                ):
                                     ui.label(intern_name).classes(
                                         "font-bold text-xs text-slate-900 truncate"
                                     )
@@ -260,7 +288,9 @@ def render_calendar_page(container: ServiceContainer):
                                         status_txt,
                                         color=status_col,
                                         text_color=status_txt_col,
-                                    ).classes("text-[10px] font-bold px-1.5 py-0.5 rounded")
+                                    ).classes(
+                                        "text-[10px] font-bold px-1.5 py-0.5 rounded"
+                                    )
 
                                 if m.meeting_topic:
                                     ui.label(m.meeting_topic).classes(
@@ -298,7 +328,9 @@ def render_calendar_page(container: ServiceContainer):
                                         "items-center gap-1 text-xs text-emerald-800 font-semibold"
                                     ):
                                         ui.icon("place", size="13px")
-                                        ui.label(venue_name).classes("truncate max-w-40")
+                                        ui.label(venue_name).classes(
+                                            "truncate max-w-40"
+                                        )
 
                                 if v.observation:
                                     ui.label(v.observation).classes(

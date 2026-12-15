@@ -50,7 +50,9 @@ def render_dashboard_page(container: ServiceContainer):
         )
 
         # Charts Area Container
-        charts_container = ui.grid(columns=1).classes("w-full lg:grid-cols-2 gap-4 sm:gap-6")
+        charts_container = ui.grid(columns=1).classes(
+            "w-full lg:grid-cols-2 gap-4 sm:gap-6"
+        )
 
         state = {"filter_doc": "Todos"}
 
@@ -92,7 +94,9 @@ def render_dashboard_page(container: ServiceContainer):
                 create_kpi_card(
                     title="Sem Local Vinculado",
                     value=no_venue_count,
-                    subtitle="Aguardando alocação em campo" if no_venue_count else "100% alocados",
+                    subtitle="Aguardando alocação em campo"
+                    if no_venue_count
+                    else "100% alocados",
                     icon="location_off",
                     color_class="text-rose-600",
                     bg_color_class="bg-rose-50",
@@ -144,9 +148,9 @@ def render_dashboard_page(container: ServiceContainer):
                             ui.label("Taxa de Alocação em Campo").classes(
                                 "text-sm sm:text-base font-bold text-slate-800"
                             )
-                            ui.label("Proporção de alunos vinculados a instituições").classes(
-                                "text-xs text-slate-400"
-                            )
+                            ui.label(
+                                "Proporção de alunos vinculados a instituições"
+                            ).classes("text-xs text-slate-400")
                         ui.badge(
                             f"{max(total_interns - no_venue_count, 0)}/{total_interns} alocados",
                             color="blue-1",
@@ -196,9 +200,9 @@ def render_dashboard_page(container: ServiceContainer):
                             ui.label("Conformidade Documental").classes(
                                 "text-sm sm:text-base font-bold text-slate-800"
                             )
-                            ui.label("Alunos ativos com documentação aprovada vs. pendente").classes(
-                                "text-xs text-slate-400"
-                            )
+                            ui.label(
+                                "Alunos ativos com documentação aprovada vs. pendente"
+                            ).classes("text-xs text-slate-400")
                         doc_select = (
                             ui.select(
                                 label="Filtrar Documento",
@@ -221,7 +225,9 @@ def render_dashboard_page(container: ServiceContainer):
 
                     if filter_name == "Todos":
                         for i in active_interns:
-                            docs = container.document_service.get_by_intern_id(i.intern_id)
+                            docs = container.document_service.get_by_intern_id(
+                                i.intern_id
+                            )
                             if not docs or any(
                                 (d.status or "").lower() != "aprovado" for d in docs
                             ):
@@ -230,21 +236,28 @@ def render_dashboard_page(container: ServiceContainer):
                                 ok_count += 1
                     else:
                         for i in active_interns:
-                            docs = container.document_service.get_by_intern_id(i.intern_id)
+                            docs = container.document_service.get_by_intern_id(
+                                i.intern_id
+                            )
                             target_docs = [
                                 d
                                 for d in docs
-                                if filter_name.lower() in (d.document_name or "").lower()
+                                if filter_name.lower()
+                                in (d.document_name or "").lower()
                             ]
                             if not target_docs or not any(
-                                (d.status or "").lower() == "aprovado" for d in target_docs
+                                (d.status or "").lower() == "aprovado"
+                                for d in target_docs
                             ):
                                 pending_count += 1
                             else:
                                 ok_count += 1
 
                     bar_options = {
-                        "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
+                        "tooltip": {
+                            "trigger": "axis",
+                            "axisPointer": {"type": "shadow"},
+                        },
                         "grid": {
                             "left": "3%",
                             "right": "8%",
@@ -267,7 +280,10 @@ def render_dashboard_page(container: ServiceContainer):
                                         "value": pending_count,
                                         "itemStyle": {"color": "#f59e0b"},
                                     },
-                                    {"value": ok_count, "itemStyle": {"color": "#10b981"}},
+                                    {
+                                        "value": ok_count,
+                                        "itemStyle": {"color": "#10b981"},
+                                    },
                                 ],
                                 "label": {
                                     "show": True,

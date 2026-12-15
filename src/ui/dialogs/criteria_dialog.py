@@ -16,16 +16,23 @@ def open_criteria_dialog(
 ):
     """Opens modal to add or edit evaluation criteria."""
     is_edit = criteria is not None
-    dialog_title = "Editar Critério de Avaliação" if is_edit else "Novo Critério de Avaliação"
+    dialog_title = (
+        "Editar Critério de Avaliação" if is_edit else "Novo Critério de Avaliação"
+    )
 
     init_name = criteria.name if is_edit and criteria else ""
     init_desc = criteria.description if is_edit and criteria else ""
     init_weight = (
-        criteria.weight if (is_edit and criteria and criteria.weight is not None) else 2.5
+        criteria.weight
+        if (is_edit and criteria and criteria.weight is not None)
+        else 2.5
     )
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-md p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-md p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         with ui.row().classes(
             "w-full px-6 py-4 bg-slate-50 border-b border-slate-200 items-center justify-between"
@@ -33,7 +40,9 @@ def open_criteria_dialog(
             with ui.row().classes("items-center gap-3"):
                 ui.avatar("rule", color="blue-1", text_color="primary", size="md")
                 with ui.column().classes("gap-0"):
-                    ui.label(dialog_title).classes("text-base sm:text-lg font-bold text-slate-900")
+                    ui.label(dialog_title).classes(
+                        "text-base sm:text-lg font-bold text-slate-900"
+                    )
                     ui.label("Defina o título e o peso máximo da nota").classes(
                         "text-xs text-slate-500"
                     )
@@ -123,7 +132,9 @@ def open_criteria_dialog(
         with ui.row().classes(
             "w-full px-6 py-3.5 bg-slate-50 border-t border-slate-200 justify-end items-center gap-2"
         ):
-            ui.button("Cancelar", on_click=dialog.close).props("flat no-caps color=grey-7")
+            ui.button("Cancelar", on_click=dialog.close).props(
+                "flat no-caps color=grey-7"
+            )
             ui.button("Salvar Critério", icon="check", on_click=handle_save).props(
                 "unelevated no-caps color=primary"
             ).classes("px-5 font-semibold")

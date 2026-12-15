@@ -30,8 +30,11 @@ def open_venue_dialog(
     init_phone = venue.supervisor_phone if is_edit and venue else ""
     init_email = venue.supervisor_email if is_edit and venue else ""
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-lg p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-lg p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         # Modal Header
         with ui.row().classes(
@@ -111,7 +114,9 @@ def open_venue_dialog(
                         placeholder="(11) 99999-8888",
                     )
                     .classes("w-full")
-                    .props('outlined dense hide-bottom-space mask="(##) #####-####" unmasked-value')
+                    .props(
+                        'outlined dense hide-bottom-space mask="(##) #####-####" unmasked-value'
+                    )
                 )
                 with phone_input.add_slot("prepend"):
                     ui.icon("phone", size="xs").classes("text-slate-400")
@@ -153,7 +158,9 @@ def open_venue_dialog(
 
                 try:
                     venue_service.update_venue(venue)
-                    ui.notify("Local de estágio atualizado com sucesso!", color="positive")
+                    ui.notify(
+                        "Local de estágio atualizado com sucesso!", color="positive"
+                    )
                     dialog.close()
                     if on_success:
                         on_success()
@@ -169,7 +176,9 @@ def open_venue_dialog(
                 )
                 try:
                     venue_service.add_new_venue(new_venue)
-                    ui.notify(f"Local '{name}' cadastrado com sucesso!", color="positive")
+                    ui.notify(
+                        f"Local '{name}' cadastrado com sucesso!", color="positive"
+                    )
                     dialog.close()
                     if on_success:
                         on_success()
@@ -180,7 +189,9 @@ def open_venue_dialog(
         with ui.row().classes(
             "w-full px-6 py-3.5 bg-slate-50 border-t border-slate-200 justify-end items-center gap-2"
         ):
-            ui.button("Cancelar", on_click=dialog.close).props("flat no-caps color=grey-7")
+            ui.button("Cancelar", on_click=dialog.close).props(
+                "flat no-caps color=grey-7"
+            )
             ui.button("Salvar Local", icon="check", on_click=handle_save).props(
                 "unelevated no-caps color=primary"
             ).classes("px-5 font-semibold")

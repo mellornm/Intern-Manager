@@ -92,7 +92,9 @@ def startup_system():
         all_interns = container.intern_service.get_all_interns()
         for intern in all_interns:
             if intern.intern_id:
-                container.document_service.create_initial_documents_batch(intern.intern_id)
+                container.document_service.create_initial_documents_batch(
+                    intern.intern_id
+                )
         logger.info("Document consistency check complete.")
     except Exception as e:
         logger.warning("Document consistency check warning: %s", e)

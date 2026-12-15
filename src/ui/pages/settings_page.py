@@ -32,17 +32,19 @@ def render_settings_page(container: ServiceContainer):
             with ui.card().classes(
                 "p-5 sm:p-6 bg-white border border-slate-200/80 rounded-xl shadow-xs flex flex-col gap-4"
             ):
-                with ui.row().classes("items-center gap-3 pb-3 border-b border-slate-100"):
-                    ui.avatar("tune", color="blue-1", text_color="primary", size="md").classes(
-                        "rounded-xl"
-                    )
+                with ui.row().classes(
+                    "items-center gap-3 pb-3 border-b border-slate-100"
+                ):
+                    ui.avatar(
+                        "tune", color="blue-1", text_color="primary", size="md"
+                    ).classes("rounded-xl")
                     with ui.column().classes("gap-0"):
                         ui.label("Parâmetros dos Relatórios (PDF)").classes(
                             "text-base font-bold text-slate-900"
                         )
-                        ui.label("Dados impressos no cabeçalho e rodapé de assinatura").classes(
-                            "text-xs text-slate-400"
-                        )
+                        ui.label(
+                            "Dados impressos no cabeçalho e rodapé de assinatura"
+                        ).classes("text-xs text-slate-400")
 
                 inst_input = (
                     ui.input(
@@ -108,7 +110,10 @@ def render_settings_page(container: ServiceContainer):
                     await e.file.save(destination)
                     if old_lp:
                         old_path = Path(old_lp)
-                        if old_path.exists() and old_path.resolve() != destination.resolve():
+                        if (
+                            old_path.exists()
+                            and old_path.resolve() != destination.resolve()
+                        ):
                             old_path.unlink(missing_ok=True)
 
                     save_settings({"logo_path": str(destination)})
@@ -120,7 +125,9 @@ def render_settings_page(container: ServiceContainer):
                     auto_upload=True,
                     max_files=1,
                     on_upload=handle_logo_upload,
-                ).props('accept="image/*" flat bordered color=primary').classes("w-full")
+                ).props('accept="image/*" flat bordered color=primary').classes(
+                    "w-full"
+                )
 
                 def handle_save_settings():
                     data = {
@@ -131,19 +138,25 @@ def render_settings_page(container: ServiceContainer):
                     save_settings(data)
                     ui.notify("Configurações salvas com sucesso!", color="positive")
 
-                with ui.row().classes("w-full justify-end pt-3 border-t border-slate-100"):
+                with ui.row().classes(
+                    "w-full justify-end pt-3 border-t border-slate-100"
+                ):
                     ui.button(
                         "Salvar Parâmetros",
                         icon="save",
                         on_click=handle_save_settings,
-                    ).props("unelevated no-caps color=primary").classes("px-4 font-semibold")
+                    ).props("unelevated no-caps color=primary").classes(
+                        "px-4 font-semibold"
+                    )
 
             # 2. Backups & Data Export Card
             with ui.card().classes(
                 "p-5 sm:p-6 bg-white border border-slate-200/80 rounded-xl shadow-xs flex flex-col justify-between gap-4"
             ):
                 with ui.column().classes("w-full gap-4"):
-                    with ui.row().classes("items-center gap-3 pb-3 border-b border-slate-100"):
+                    with ui.row().classes(
+                        "items-center gap-3 pb-3 border-b border-slate-100"
+                    ):
                         ui.avatar(
                             "storage", color="blue-1", text_color="primary", size="md"
                         ).classes("rounded-xl")
@@ -169,9 +182,7 @@ def render_settings_page(container: ServiceContainer):
                                 "Planilha completa gerada! Iniciando download...",
                                 color="positive",
                             )
-                            ui.download(
-                                data, filename="backup_intern_manager.xlsx"
-                            )
+                            ui.download(data, filename="backup_intern_manager.xlsx")
                         except Exception as e:
                             ui.notify(f"Erro ao exportar banco: {e}", color="negative")
                         finally:
@@ -191,12 +202,15 @@ def render_settings_page(container: ServiceContainer):
                             "Exportar (.xlsx)",
                             icon="download",
                             on_click=handle_excel_backup,
-                        ).props("outline no-caps color=green-8").classes("w-full sm:w-auto")
+                        ).props("outline no-caps color=green-8").classes(
+                            "w-full sm:w-auto"
+                        )
 
                     def handle_sqlite_download():
                         if DB_PATH.exists():
                             ui.notify(
-                                "Baixando arquivo do banco de dados...", color="positive"
+                                "Baixando arquivo do banco de dados...",
+                                color="positive",
                             )
                             ui.download(str(DB_PATH), filename=DB_PATH.name)
                         else:
@@ -219,7 +233,9 @@ def render_settings_page(container: ServiceContainer):
                             "Baixar Banco (.db)",
                             icon="cloud_download",
                             on_click=handle_sqlite_download,
-                        ).props("outline no-caps color=blue-8").classes("w-full sm:w-auto")
+                        ).props("outline no-caps color=blue-8").classes(
+                            "w-full sm:w-auto"
+                        )
 
                 with ui.column().classes(
                     "w-full pt-3 border-t border-slate-100 text-[11px] text-slate-400 gap-0.5"

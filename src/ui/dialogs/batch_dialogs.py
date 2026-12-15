@@ -22,20 +22,31 @@ def open_batch_document_dialog(
 ):
     """Opens dialog to bulk-approve a specific document for selected interns."""
     if not selected_intern_ids:
-        ui.notify("Selecione ao menos um aluno na tabela para aprovação coletiva.", color="warning")
+        ui.notify(
+            "Selecione ao menos um aluno na tabela para aprovação coletiva.",
+            color="warning",
+        )
         return
 
     count = len(selected_intern_ids)
 
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-md p-6 dialog-card"):
-        with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
+        with ui.row().classes(
+            "w-full items-center justify-between pb-3 border-b border-slate-200"
+        ):
             with ui.row().classes("items-center gap-2"):
                 ui.icon("done_all", color="primary", size="md")
-                ui.label("Aprovação em Lote").classes("text-xl font-bold text-slate-800")
-            ui.button(icon="close", on_click=dialog.close).props("flat round dense size=sm")
+                ui.label("Aprovação em Lote").classes(
+                    "text-xl font-bold text-slate-800"
+                )
+            ui.button(icon="close", on_click=dialog.close).props(
+                "flat round dense size=sm"
+            )
 
         with ui.column().classes("w-full gap-3 pt-2"):
-            ui.label(f"Você está aprovando documento para {count} alunos selecionados.").classes("text-sm text-slate-600 font-medium")
+            ui.label(
+                f"Você está aprovando documento para {count} alunos selecionados."
+            ).classes("text-sm text-slate-600 font-medium")
 
             doc_select = ui.select(
                 label="Selecione o Documento a Aprovar",
@@ -48,11 +59,15 @@ def open_batch_document_dialog(
             try:
                 for intern_id in selected_intern_ids:
                     docs = document_service.get_by_intern_id(intern_id)
-                    matched_doc = next((d for d in docs if d.document_name == doc_name), None)
+                    matched_doc = next(
+                        (d for d in docs if d.document_name == doc_name), None
+                    )
 
                     if matched_doc and matched_doc.document_id:
                         matched_doc.status = "Aprovado"
-                        matched_doc.feedback = "Aprovado em lote via painel de coordenação."
+                        matched_doc.feedback = (
+                            "Aprovado em lote via painel de coordenação."
+                        )
                         document_service.update_document(matched_doc)
                     else:
                         # Create and approve
@@ -64,16 +79,23 @@ def open_batch_document_dialog(
                         )
                         document_service.add_new_document(new_doc)
 
-                ui.notify(f"Documento '{doc_name}' aprovado para {count} alunos!", color="positive")
+                ui.notify(
+                    f"Documento '{doc_name}' aprovado para {count} alunos!",
+                    color="positive",
+                )
                 dialog.close()
                 if on_success:
                     on_success()
             except Exception as e:
                 ui.notify(f"Erro na aprovação em lote: {e}", color="negative")
 
-        with ui.row().classes("w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"):
+        with ui.row().classes(
+            "w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"
+        ):
             ui.button("Cancelar", on_click=dialog.close).props("flat color=grey")
-            ui.button("Aprovar Todos", icon="check_circle", on_click=handle_bulk_approve).props("color=primary")
+            ui.button(
+                "Aprovar Todos", icon="check_circle", on_click=handle_bulk_approve
+            ).props("color=primary")
 
     dialog.open()
 
@@ -87,16 +109,24 @@ def open_batch_meeting_dialog(
     """Opens modal to schedule a collective meeting for interns of a venue or all interns."""
     venues = venue_service.get_all()
     venue_options = {0: "Todos os Locais de Estágio"}
-    venue_options.update({v.venue_id: v.venue_name for v in venues if v.venue_id is not None})
+    venue_options.update(
+        {v.venue_id: v.venue_name for v in venues if v.venue_id is not None}
+    )
 
     all_interns = intern_service.get_all_interns()
 
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-2xl p-6 dialog-card"):
-        with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
+        with ui.row().classes(
+            "w-full items-center justify-between pb-3 border-b border-slate-200"
+        ):
             with ui.row().classes("items-center gap-2"):
                 ui.icon("groups", color="primary", size="md")
-                ui.label("Reunião Coletiva de Supervisão").classes("text-xl font-bold text-slate-800")
-            ui.button(icon="close", on_click=dialog.close).props("flat round dense size=sm")
+                ui.label("Reunião Coletiva de Supervisão").classes(
+                    "text-xl font-bold text-slate-800"
+                )
+            ui.button(icon="close", on_click=dialog.close).props(
+                "flat round dense size=sm"
+            )
 
         with ui.column().classes("w-full gap-3 pt-2"):
             with ui.grid(columns=2).classes("w-full gap-3"):
@@ -106,7 +136,9 @@ def open_batch_meeting_dialog(
                     value=0,
                 ).classes("w-full")
 
-                date_input = ui.input("Data do Encontro", value=date.today().isoformat()).classes("w-full")
+                date_input = ui.input(
+                    "Data do Encontro", value=date.today().isoformat()
+                ).classes("w-full")
                 with date_input.add_slot("append"):
                     ui.icon("event").classes("cursor-pointer")
                     with ui.menu():
@@ -117,11 +149,17 @@ def open_batch_meeting_dialog(
                 placeholder="Ex: Alinhamento das Diretrizes Curriculares e Ética",
             ).classes("w-full")
 
-            presence_chk = ui.checkbox("Registrar como Presente para Todos", value=True).classes("text-sm")
+            presence_chk = ui.checkbox(
+                "Registrar como Presente para Todos", value=True
+            ).classes("text-sm")
 
-            ui.label("Selecione os Participantes:").classes("text-xs font-bold text-slate-700 uppercase mt-1")
+            ui.label("Selecione os Participantes:").classes(
+                "text-xs font-bold text-slate-700 uppercase mt-1"
+            )
 
-            intern_list_container = ui.column().classes("w-full max-h-48 overflow-y-auto border border-slate-200 rounded p-2 gap-1")
+            intern_list_container = ui.column().classes(
+                "w-full max-h-48 overflow-y-auto border border-slate-200 rounded p-2 gap-1"
+            )
 
             checkboxes = {}
 
@@ -131,13 +169,16 @@ def open_batch_meeting_dialog(
                 v_id = venue_filter.value
 
                 filtered = [
-                    i for i in all_interns
+                    i
+                    for i in all_interns
                     if (v_id == 0 or i.venue_id == v_id) and i.is_active
                 ]
 
                 with intern_list_container:
                     if not filtered:
-                        ui.label("Nenhum aluno ativo encontrado para o filtro.").classes("text-xs text-slate-400 p-2")
+                        ui.label(
+                            "Nenhum aluno ativo encontrado para o filtro."
+                        ).classes("text-xs text-slate-400 p-2")
                         return
 
                     for intern in filtered:
@@ -171,15 +212,24 @@ def open_batch_meeting_dialog(
                     )
                     meeting_service.add_new_meeting(m)
 
-                ui.notify(f"Reunião coletiva agendada para {len(participating_ids)} alunos!", color="positive")
+                ui.notify(
+                    f"Reunião coletiva agendada para {len(participating_ids)} alunos!",
+                    color="positive",
+                )
                 dialog.close()
                 if on_success:
                     on_success()
             except Exception as e:
                 ui.notify(f"Erro ao agendar reunião coletiva: {e}", color="negative")
 
-        with ui.row().classes("w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"):
+        with ui.row().classes(
+            "w-full justify-end gap-2 pt-4 border-t border-slate-200 mt-2"
+        ):
             ui.button("Cancelar", on_click=dialog.close).props("flat color=grey")
-            ui.button("Agendar para Selecionados", icon="check", on_click=handle_save_batch_meeting).props("color=primary")
+            ui.button(
+                "Agendar para Selecionados",
+                icon="check",
+                on_click=handle_save_batch_meeting,
+            ).props("color=primary")
 
     dialog.open()

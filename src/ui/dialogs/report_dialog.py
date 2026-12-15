@@ -23,7 +23,9 @@ def open_report_dialog(
         return
 
     intern_id = intern.intern_id
-    venue = container.venue_service.get_by_id(intern.venue_id) if intern.venue_id else None
+    venue = (
+        container.venue_service.get_by_id(intern.venue_id) if intern.venue_id else None
+    )
     criteria_list = container.criteria_service.list_active_criteria()
     grades = container.grade_service.get_by_intern_id(intern_id)
     documents = container.document_service.get_by_intern_id(intern_id)
@@ -34,18 +36,30 @@ def open_report_dialog(
     pending_docs = sum(1 for d in documents if (d.status or "").lower() != "aprovado")
 
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 dialog-card"):
-        with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
+        with ui.row().classes(
+            "w-full items-center justify-between pb-3 border-b border-slate-200"
+        ):
             with ui.row().classes("items-center gap-2"):
                 ui.icon("picture_as_pdf", color="negative", size="md")
                 with ui.column().classes("gap-0"):
-                    ui.label("Gerar Relatório de Estágio").classes("text-xl font-bold text-slate-800")
-                    ui.label(intern.name).classes("text-xs text-slate-500 font-semibold")
-            ui.button(icon="close", on_click=dialog.close).props("flat round dense size=sm")
+                    ui.label("Gerar Relatório de Estágio").classes(
+                        "text-xl font-bold text-slate-800"
+                    )
+                    ui.label(intern.name).classes(
+                        "text-xs text-slate-500 font-semibold"
+                    )
+            ui.button(icon="close", on_click=dialog.close).props(
+                "flat round dense size=sm"
+            )
 
         with ui.column().classes("w-full gap-3 py-3"):
             # Summary boxes
-            with ui.card().classes("w-full p-4 bg-slate-50 border border-slate-200 gap-2"):
-                ui.label("RESUMO DE DADOS DO RELATÓRIO").classes("text-xs font-bold text-slate-500")
+            with ui.card().classes(
+                "w-full p-4 bg-slate-50 border border-slate-200 gap-2"
+            ):
+                ui.label("RESUMO DE DADOS DO RELATÓRIO").classes(
+                    "text-xs font-bold text-slate-500"
+                )
 
                 with ui.row().classes("items-center justify-between text-sm"):
                     ui.label("Critérios / Notas Cadastradas:")
@@ -59,7 +73,10 @@ def open_report_dialog(
                     if pending_docs == 0 and documents:
                         ui.badge("100% Conforme", color="green-7")
                     else:
-                        ui.badge(f"{pending_docs} pendentes", color="amber-8" if pending_docs else "grey-6")
+                        ui.badge(
+                            f"{pending_docs} pendentes",
+                            color="amber-8" if pending_docs else "grey-6",
+                        )
 
                 with ui.row().classes("items-center justify-between text-sm"):
                     ui.label("Encontros de Supervisão:")
@@ -72,7 +89,9 @@ def open_report_dialog(
         def handle_generate_pdf():
             TEMP_DIR.mkdir(parents=True, exist_ok=True)
             safe_name = sanitize_filename(intern.name)
-            ra_suffix = f"_{intern.registration_number}" if intern.registration_number else ""
+            ra_suffix = (
+                f"_{intern.registration_number}" if intern.registration_number else ""
+            )
             pdf_filename = f"Relatorio_{safe_name}{ra_suffix}.pdf"
             pdf_path = TEMP_DIR / pdf_filename
 
@@ -89,7 +108,10 @@ def open_report_dialog(
                     visits=visits,
                 )
                 data = pdf_path.read_bytes()
-                ui.notify("Relatório gerado com sucesso! Iniciando download...", color="positive")
+                ui.notify(
+                    "Relatório gerado com sucesso! Iniciando download...",
+                    color="positive",
+                )
                 ui.download(data, filename=pdf_filename)
                 dialog.close()
             except Exception as e:
@@ -97,9 +119,13 @@ def open_report_dialog(
             finally:
                 pdf_path.unlink(missing_ok=True)
 
-        with ui.row().classes("w-full justify-end gap-2 pt-3 border-t border-slate-200 mt-2"):
+        with ui.row().classes(
+            "w-full justify-end gap-2 pt-3 border-t border-slate-200 mt-2"
+        ):
             ui.button("Cancelar", on_click=dialog.close).props("flat color=grey")
-            ui.button("Gerar e Baixar PDF", icon="download", on_click=handle_generate_pdf).props("color=negative")
+            ui.button(
+                "Gerar e Baixar PDF", icon="download", on_click=handle_generate_pdf
+            ).props("color=negative")
 
     dialog.open()
 
@@ -113,7 +139,9 @@ def export_batch_reports_zip(
     Triggers client download via ui.download().
     """
     if not intern_ids:
-        ui.notify("Nenhum aluno selecionado para emissão de relatórios.", color="warning")
+        ui.notify(
+            "Nenhum aluno selecionado para emissão de relatórios.", color="warning"
+        )
         return
 
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -130,7 +158,11 @@ def export_batch_reports_zip(
                 if not intern:
                     continue
 
-                venue = container.venue_service.get_by_id(intern.venue_id) if intern.venue_id else None
+                venue = (
+                    container.venue_service.get_by_id(intern.venue_id)
+                    if intern.venue_id
+                    else None
+                )
                 grades = container.grade_service.get_by_intern_id(intern_id)
                 documents = container.document_service.get_by_intern_id(intern_id)
                 meetings = container.meeting_service.get_by_intern_id(intern_id)
@@ -138,7 +170,11 @@ def export_batch_reports_zip(
                 visits = container.visit_service.get_by_intern_id(intern_id)
 
                 safe_name = sanitize_filename(intern.name)
-                ra_suffix = f"_{intern.registration_number}" if intern.registration_number else ""
+                ra_suffix = (
+                    f"_{intern.registration_number}"
+                    if intern.registration_number
+                    else ""
+                )
                 pdf_name = f"Relatorio_{safe_name}{ra_suffix}.pdf"
                 pdf_temp = TEMP_DIR / pdf_name
 
@@ -161,7 +197,10 @@ def export_batch_reports_zip(
 
         if generated_count > 0:
             data = zip_path.read_bytes()
-            ui.notify(f"{generated_count} relatórios empacotados com sucesso! Baixando arquivo ZIP...", color="positive")
+            ui.notify(
+                f"{generated_count} relatórios empacotados com sucesso! Baixando arquivo ZIP...",
+                color="positive",
+            )
             ui.download(data, filename=zip_filename)
         else:
             ui.notify("Nenhum relatório foi gerado.", color="warning")

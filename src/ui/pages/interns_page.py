@@ -12,7 +12,10 @@ from config import TEMP_DIR
 from core.models.intern import Intern
 from ui.components.status_badge import create_status_badge
 from ui.context import ServiceContainer
-from ui.dialogs.batch_dialogs import open_batch_document_dialog, open_batch_meeting_dialog
+from ui.dialogs.batch_dialogs import (
+    open_batch_document_dialog,
+    open_batch_meeting_dialog,
+)
 from ui.dialogs.document_dialog import open_document_dialog
 from ui.dialogs.grade_dialog import open_grade_dialog
 from ui.dialogs.intern_dialog import open_intern_dialog
@@ -33,7 +36,9 @@ def _get_initials(name: str) -> str:
     return f"{parts[0][0]}{parts[-1][0]}".upper()
 
 
-def render_interns_page(container: ServiceContainer, initial_filter: Optional[str] = None):
+def render_interns_page(
+    container: ServiceContainer, initial_filter: Optional[str] = None
+):
     """Renders the comprehensive Interns list and action workflows."""
     with page_layout(title="Estagiários", active_path="/interns"):
         init_status = "Ativos"
@@ -55,7 +60,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
 
         venues = container.venue_service.get_all()
         venue_options = {0: "Todos os Locais", -1: "Sem Local (Não alocados)"}
-        venue_options.update({v.venue_id: v.venue_name for v in venues if v.venue_id is not None})
+        venue_options.update(
+            {v.venue_id: v.venue_name for v in venues if v.venue_id is not None}
+        )
 
         # Hidden CSV uploader modal to avoid visual pollution in the header
         async def handle_csv_upload(e):
@@ -65,7 +72,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             await e.file.save(temp_csv)
             try:
                 container.import_service.read_file(temp_csv)
-                ui.notify(f"Arquivo CSV '{filename}' importado com sucesso!", color="positive")
+                ui.notify(
+                    f"Arquivo CSV '{filename}' importado com sucesso!", color="positive"
+                )
                 csv_dialog.close()
                 refresh_table()
             except Exception as err:
@@ -74,12 +83,21 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                 temp_csv.unlink(missing_ok=True)
                 csv_uploader.reset()
 
-        with ui.dialog() as csv_dialog, ui.card().classes("w-full max-w-md p-5 sm:p-6 rounded-2xl shadow-xl"):
-            with ui.row().classes("w-full items-center justify-between pb-3 border-b border-slate-200"):
+        with (
+            ui.dialog() as csv_dialog,
+            ui.card().classes("w-full max-w-md p-5 sm:p-6 rounded-2xl shadow-xl"),
+        ):
+            with ui.row().classes(
+                "w-full items-center justify-between pb-3 border-b border-slate-200"
+            ):
                 with ui.row().classes("items-center gap-2"):
                     ui.icon("upload_file", color="primary", size="sm")
-                    ui.label("Importar Estagiários via CSV").classes("text-base font-bold text-slate-800")
-                ui.button(icon="close", on_click=csv_dialog.close).props("flat round dense size=sm color=grey-7")
+                    ui.label("Importar Estagiários via CSV").classes(
+                        "text-base font-bold text-slate-800"
+                    )
+                ui.button(icon="close", on_click=csv_dialog.close).props(
+                    "flat round dense size=sm color=grey-7"
+                )
             ui.label(
                 "Selecione um arquivo .csv padronizado para importar alunos em lote."
             ).classes("text-xs text-slate-500 py-2")
@@ -95,7 +113,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             )
 
         # 1. Clean Top Header: Title + Primary Actions + Secondary Dropdown
-        with ui.row().classes("w-full justify-between items-start sm:items-center gap-3 flex-wrap"):
+        with ui.row().classes(
+            "w-full justify-between items-start sm:items-center gap-3 flex-wrap"
+        ):
             with ui.column().classes("gap-0.5"):
                 ui.label("Gestão de Estagiários").classes(
                     "text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
@@ -104,7 +124,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                     "Acompanhamento de vigência contratual, alocação em campo e conformidade documental."
                 ).classes("text-xs sm:text-sm text-slate-500")
 
-            with ui.row().classes("items-center gap-2 flex-wrap w-full sm:w-auto justify-end"):
+            with ui.row().classes(
+                "items-center gap-2 flex-wrap w-full sm:w-auto justify-end"
+            ):
                 ui.button(
                     "Reunião Coletiva",
                     icon="groups",
@@ -114,11 +136,15 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                         venue_service=container.venue_service,
                         on_success=refresh_table,
                     ),
-                ).props("outline no-caps color=primary").classes("px-3 flex-1 sm:flex-none")
+                ).props("outline no-caps color=primary").classes(
+                    "px-3 flex-1 sm:flex-none"
+                )
 
-                with ui.button("Dados & Relatórios", icon="import_export").props(
-                    "outline no-caps color=slate-700 icon-right=arrow_drop_down"
-                ).classes("px-3 text-slate-700 bg-white flex-1 sm:flex-none"):
+                with (
+                    ui.button("Dados & Relatórios", icon="import_export")
+                    .props("outline no-caps color=slate-700 icon-right=arrow_drop_down")
+                    .classes("px-3 text-slate-700 bg-white flex-1 sm:flex-none")
+                ):
                     with ui.menu().props("auto-close"):
                         with ui.menu_item(on_click=csv_dialog.open):
                             with ui.item_section().props("avatar"):
@@ -150,7 +176,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                 )
 
         # 2. Unified Filter & Search Toolbar (Responsive Grid on Mobile/Tablet -> Flex on Desktop)
-        with ui.card().classes("w-full p-3 sm:p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-xs"):
+        with ui.card().classes(
+            "w-full p-3 sm:p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-xs"
+        ):
             with ui.element("div").classes(
                 "w-full grid grid-cols-1 sm:grid-cols-2 lg:flex items-center gap-2.5 sm:gap-3"
             ):
@@ -185,7 +213,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                     .props("outlined dense options-dense hide-bottom-space")
                 )
 
-                with ui.row().classes("sm:col-span-2 lg:w-auto items-center gap-2 no-wrap w-full"):
+                with ui.row().classes(
+                    "sm:col-span-2 lg:w-auto items-center gap-2 no-wrap w-full"
+                ):
                     venue_select = (
                         ui.select(
                             label="Local de Estágio",
@@ -211,7 +241,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
         with batch_bar:
             with ui.row().classes("items-center gap-2"):
                 ui.icon("check_box", size="sm").classes("text-blue-200")
-                batch_count_label = ui.label("0 selecionados").classes("text-xs sm:text-sm font-semibold")
+                batch_count_label = ui.label("0 selecionados").classes(
+                    "text-xs sm:text-sm font-semibold"
+                )
 
             with ui.row().classes("items-center gap-1.5 sm:gap-2 flex-wrap"):
                 ui.button(
@@ -222,13 +254,17 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                         document_service=container.document_service,
                         on_success=refresh_table,
                     ),
-                ).props("unelevated dense no-caps color=blue-7 text-color=white").classes("px-2.5 text-xs")
+                ).props(
+                    "unelevated dense no-caps color=blue-7 text-color=white"
+                ).classes("px-2.5 text-xs")
 
                 ui.button(
                     "Relatórios (ZIP)",
                     icon="picture_as_pdf",
                     on_click=lambda: handle_batch_reports(),
-                ).props("unelevated dense no-caps color=blue-7 text-color=white").classes("px-2.5 text-xs")
+                ).props(
+                    "unelevated dense no-caps color=blue-7 text-color=white"
+                ).classes("px-2.5 text-xs")
 
                 ui.button(
                     "Limpar",
@@ -255,7 +291,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             try:
                 container.export_service.export_to_excel(str(temp_xlsx))
                 data = temp_xlsx.read_bytes()
-                ui.notify("Planilha Excel gerada! Baixando arquivo...", color="positive")
+                ui.notify(
+                    "Planilha Excel gerada! Baixando arquivo...", color="positive"
+                )
                 ui.download(data, filename="interns_export.xlsx")
             except Exception as e:
                 ui.notify(f"Erro ao exportar Excel: {e}", color="negative")
@@ -266,10 +304,15 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             target_ids = list(state["selected_ids"])
             if not target_ids:
                 all_filtered_ids = [
-                    i.intern_id for i in get_filtered_interns() if i.intern_id is not None
+                    i.intern_id
+                    for i in get_filtered_interns()
+                    if i.intern_id is not None
                 ]
                 if not all_filtered_ids:
-                    ui.notify("Nenhum aluno encontrado para gerar relatórios.", color="warning")
+                    ui.notify(
+                        "Nenhum aluno encontrado para gerar relatórios.",
+                        color="warning",
+                    )
                     return
                 target_ids = all_filtered_ids
 
@@ -304,7 +347,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
 
                 if doc_f != "Todos" and intern.intern_id:
                     docs = container.document_service.get_by_intern_id(intern.intern_id)
-                    has_pending = not docs or any((d.status or "").lower() != "aprovado" for d in docs)
+                    has_pending = not docs or any(
+                        (d.status or "").lower() != "aprovado" for d in docs
+                    )
                     if doc_f == "Com Pendência" and not has_pending:
                         continue
                     if doc_f == "100% Conforme" and has_pending:
@@ -317,8 +362,12 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
         def refresh_table():
             table_container.clear()
             interns_list = get_filtered_interns()
-            filtered_ids = {i.intern_id for i in interns_list if i.intern_id is not None}
-            all_selected = bool(filtered_ids) and filtered_ids.issubset(state["selected_ids"])
+            filtered_ids = {
+                i.intern_id for i in interns_list if i.intern_id is not None
+            }
+            all_selected = bool(filtered_ids) and filtered_ids.issubset(
+                state["selected_ids"]
+            )
             update_batch_bar()
 
             with table_container:
@@ -349,12 +398,14 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                         "w-full py-12 bg-white border border-slate-200/80 rounded-xl items-center justify-center gap-2 shadow-none"
                     ):
                         ui.icon("person_search", size="xl").classes("text-slate-300")
-                        ui.label("Nenhum estagiário encontrado para os filtros aplicados.").classes(
+                        ui.label(
+                            "Nenhum estagiário encontrado para os filtros aplicados."
+                        ).classes(
                             "text-slate-600 font-semibold text-sm text-center px-4"
                         )
-                        ui.label("Tente ajustar os termos de busca ou limpar os filtros.").classes(
-                            "text-xs text-slate-400 text-center px-4"
-                        )
+                        ui.label(
+                            "Tente ajustar os termos de busca ou limpar os filtros."
+                        ).classes("text-xs text-slate-400 text-center px-4")
                     return
 
                 venue_cache = {
@@ -366,22 +417,52 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                 for intern in interns_list:
                     i_id = intern.intern_id
                     has_venue = bool(intern.venue_id and intern.venue_id in venue_cache)
-                    v_name = venue_cache.get(intern.venue_id, "Não alocado") if has_venue else "Sem local vinculado"
+                    v_name = (
+                        venue_cache.get(intern.venue_id, "Não alocado")
+                        if has_venue
+                        else "Sem local vinculado"
+                    )
 
-                    docs = container.document_service.get_by_intern_id(i_id) if i_id else []
-                    approved_count = sum(1 for d in docs if (d.status or "").lower() == "aprovado")
+                    docs = (
+                        container.document_service.get_by_intern_id(i_id)
+                        if i_id
+                        else []
+                    )
+                    approved_count = sum(
+                        1 for d in docs if (d.status or "").lower() == "aprovado"
+                    )
                     total_docs = len(docs)
-                    doc_pct = int((approved_count / total_docs) * 100) if total_docs > 0 else 0
-                    doc_color = "green-7" if doc_pct == 100 else ("amber-8" if doc_pct >= 50 else "red-6")
+                    doc_pct = (
+                        int((approved_count / total_docs) * 100)
+                        if total_docs > 0
+                        else 0
+                    )
+                    doc_color = (
+                        "green-7"
+                        if doc_pct == 100
+                        else ("amber-8" if doc_pct >= 50 else "red-6")
+                    )
 
-                    meetings = container.meeting_service.get_by_intern_id(i_id) if i_id else []
+                    meetings = (
+                        container.meeting_service.get_by_intern_id(i_id) if i_id else []
+                    )
                     present_meetings = sum(1 for m in meetings if m.is_intern_present)
-                    obs_list = container.observation_service.get_by_intern_id(i_id) if i_id else []
-                    incident_count = sum(1 for o in obs_list if getattr(o, "is_incident", False))
+                    obs_list = (
+                        container.observation_service.get_by_intern_id(i_id)
+                        if i_id
+                        else []
+                    )
+                    incident_count = sum(
+                        1 for o in obs_list if getattr(o, "is_incident", False)
+                    )
 
                     time_pct = intern.time_progress_percent
                     days_rem = intern.days_remaining
-                    time_color = "amber-8" if intern.is_near_deadline else ("blue-7" if intern.is_active else "grey-6")
+                    time_color = (
+                        "amber-8"
+                        if intern.is_near_deadline
+                        else ("blue-7" if intern.is_active else "grey-6")
+                    )
 
                     is_row_selected = i_id in state["selected_ids"]
                     row_border = (
@@ -418,7 +499,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                     color=avatar_bg,
                                     text_color=avatar_txt,
                                     size="md",
-                                ).classes("font-bold text-xs shrink-0 cursor-pointer").on(
+                                ).classes(
+                                    "font-bold text-xs shrink-0 cursor-pointer"
+                                ).on(
                                     "click",
                                     lambda i=intern: open_intern_quick_view(
                                         i, container, on_change=refresh_table
@@ -426,7 +509,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                 )
 
                                 with ui.column().classes("gap-1 min-w-0 flex-1"):
-                                    with ui.row().classes("items-center gap-2 flex-wrap"):
+                                    with ui.row().classes(
+                                        "items-center gap-2 flex-wrap"
+                                    ):
                                         ui.label(intern.name).classes(
                                             "font-bold text-sm text-slate-900 hover:text-blue-700 cursor-pointer truncate transition-colors"
                                         ).on(
@@ -434,7 +519,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             lambda i=intern: open_intern_quick_view(
                                                 i, container, on_change=refresh_table
                                             ),
-                                        ).tooltip("Clique para abrir o Dossiê 360° do aluno")
+                                        ).tooltip(
+                                            "Clique para abrir o Dossiê 360° do aluno"
+                                        )
                                         create_status_badge(intern.status)
                                         if incident_count > 0:
                                             ui.badge(
@@ -451,31 +538,55 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                                     on_close=refresh_table,
                                                 ),
                                             )
-                                        if intern.is_near_deadline and days_rem is not None:
+                                        if (
+                                            intern.is_near_deadline
+                                            and days_rem is not None
+                                        ):
                                             ui.badge(
-                                                f"Expira em {days_rem}d", color="amber-9"
-                                            ).props("outline").classes("text-[10px] font-bold px-1.5 py-0.5")
+                                                f"Expira em {days_rem}d",
+                                                color="amber-9",
+                                            ).props("outline").classes(
+                                                "text-[10px] font-bold px-1.5 py-0.5"
+                                            )
 
                                     with ui.row().classes(
                                         "items-center gap-x-3 gap-y-1 text-xs text-slate-500 flex-wrap"
                                     ):
                                         with ui.row().classes("items-center gap-1"):
-                                            ui.icon("badge", size="14px").classes("text-slate-400")
-                                            ui.label(f"RA: {intern.registration_number or 'S/N'}").classes("font-mono")
+                                            ui.icon("badge", size="14px").classes(
+                                                "text-slate-400"
+                                            )
+                                            ui.label(
+                                                f"RA: {intern.registration_number or 'S/N'}"
+                                            ).classes("font-mono")
 
                                         with ui.row().classes("items-center gap-1"):
-                                            ui.icon("calendar_today", size="13px").classes("text-slate-400")
+                                            ui.icon(
+                                                "calendar_today", size="13px"
+                                            ).classes("text-slate-400")
                                             ui.label(intern.term or "N/I")
 
                                         with ui.row().classes("items-center gap-1"):
-                                            ui.icon("event_available", size="14px").classes("text-slate-400")
-                                            ui.label(f"{present_meetings}/{len(meetings)} reun.")
-
-                                        with ui.row().classes("items-center gap-1 min-w-0"):
                                             ui.icon(
-                                                "location_on" if has_venue else "warning_amber",
+                                                "event_available", size="14px"
+                                            ).classes("text-slate-400")
+                                            ui.label(
+                                                f"{present_meetings}/{len(meetings)} reun."
+                                            )
+
+                                        with ui.row().classes(
+                                            "items-center gap-1 min-w-0"
+                                        ):
+                                            ui.icon(
+                                                "location_on"
+                                                if has_venue
+                                                else "warning_amber",
                                                 size="14px",
-                                            ).classes("text-blue-600 shrink-0" if has_venue else "text-amber-600 shrink-0")
+                                            ).classes(
+                                                "text-blue-600 shrink-0"
+                                                if has_venue
+                                                else "text-amber-600 shrink-0"
+                                            )
                                             ui.label(v_name).classes(
                                                 "font-medium text-slate-700 truncate max-w-44"
                                                 if has_venue
@@ -483,54 +594,84 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
 
                             # COL 6-8: Contract Validity & Time Progress
-                            with ui.column().classes("sm:col-span-1 lg:col-span-3 gap-1 w-full"):
+                            with ui.column().classes(
+                                "sm:col-span-1 lg:col-span-3 gap-1 w-full"
+                            ):
                                 ui.label("VIGÊNCIA").classes(
                                     "lg:hidden text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
-                                with ui.row().classes("w-full justify-between items-center text-xs"):
+                                with ui.row().classes(
+                                    "w-full justify-between items-center text-xs"
+                                ):
                                     ui.label(
                                         f"{intern.formatted_start_date} → {intern.formatted_end_date}"
                                     ).classes("font-medium text-slate-600")
                                     if days_rem is not None and intern.is_active:
-                                        rem_label = f"{days_rem}d rest." if days_rem >= 0 else "Encerrado"
+                                        rem_label = (
+                                            f"{days_rem}d rest."
+                                            if days_rem >= 0
+                                            else "Encerrado"
+                                        )
                                         ui.label(rem_label).classes(
                                             "text-[11px] font-semibold "
-                                            + ("text-amber-700" if intern.is_near_deadline else "text-slate-400")
+                                            + (
+                                                "text-amber-700"
+                                                if intern.is_near_deadline
+                                                else "text-slate-400"
+                                            )
                                         )
                                 ui.linear_progress(
                                     value=time_pct / 100.0,
                                     show_value=False,
                                     color=time_color,
-                                ).props("rounded size=6px track-color=grey-3").classes("w-full")
+                                ).props("rounded size=6px track-color=grey-3").classes(
+                                    "w-full"
+                                )
                                 if intern.working_days or intern.working_hours:
                                     ui.label(
-                                        f"{intern.working_days or ''} • {intern.working_hours or ''}".strip(" •")
+                                        f"{intern.working_days or ''} • {intern.working_hours or ''}".strip(
+                                            " •"
+                                        )
                                     ).classes("text-[11px] text-slate-400 truncate")
 
                             # COL 9-10: Document Compliance Progress (Clickable)
-                            with ui.column().classes(
-                                "sm:col-span-1 lg:col-span-2 gap-1 w-full cursor-pointer group"
-                            ).on(
-                                "click",
-                                lambda i=intern: open_document_dialog(
-                                    intern=i,
-                                    service=container.document_service,
-                                    on_close=refresh_table,
-                                ),
+                            with (
+                                ui.column()
+                                .classes(
+                                    "sm:col-span-1 lg:col-span-2 gap-1 w-full cursor-pointer group"
+                                )
+                                .on(
+                                    "click",
+                                    lambda i=intern: open_document_dialog(
+                                        intern=i,
+                                        service=container.document_service,
+                                        on_close=refresh_table,
+                                    ),
+                                )
                             ):
                                 ui.label("DOCUMENTOS").classes(
                                     "lg:hidden text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
-                                with ui.row().classes("w-full justify-between items-center text-xs"):
-                                    ui.label(f"{approved_count}/{total_docs} aprovados").classes(
+                                with ui.row().classes(
+                                    "w-full justify-between items-center text-xs"
+                                ):
+                                    ui.label(
+                                        f"{approved_count}/{total_docs} aprovados"
+                                    ).classes(
                                         "font-semibold text-slate-700 group-hover:text-blue-700 transition-colors"
                                     )
-                                    ui.label(f"{doc_pct}%").classes("text-[11px] font-bold text-slate-500")
+                                    ui.label(f"{doc_pct}%").classes(
+                                        "text-[11px] font-bold text-slate-500"
+                                    )
                                 ui.linear_progress(
-                                    value=(approved_count / total_docs) if total_docs > 0 else 0.0,
+                                    value=(approved_count / total_docs)
+                                    if total_docs > 0
+                                    else 0.0,
                                     show_value=False,
                                     color=doc_color,
-                                ).props("rounded size=6px track-color=grey-3").classes("w-full")
+                                ).props("rounded size=6px track-color=grey-3").classes(
+                                    "w-full"
+                                )
 
                             # COL 11-12: Quick Actions & Structured Context Menu
                             with ui.row().classes(
@@ -543,9 +684,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                         container=container,
                                         on_change=refresh_table,
                                     ),
-                                ).props("flat round dense size=sm color=blue-8").tooltip(
-                                    "Dossiê 360° (Visualização Rápida)"
-                                )
+                                ).props(
+                                    "flat round dense size=sm color=blue-8"
+                                ).tooltip("Dossiê 360° (Visualização Rápida)")
 
                                 ui.button(
                                     icon="folder_open",
@@ -554,9 +695,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                         service=container.document_service,
                                         on_close=refresh_table,
                                     ),
-                                ).props("flat round dense size=sm color=primary").tooltip(
-                                    "Auditoria de Documentos"
-                                )
+                                ).props(
+                                    "flat round dense size=sm color=primary"
+                                ).tooltip("Auditoria de Documentos")
 
                                 ui.button(
                                     icon="grade",
@@ -566,9 +707,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                         grade_service=container.grade_service,
                                         on_success=refresh_table,
                                     ),
-                                ).props("flat round dense size=sm color=amber-8").tooltip(
-                                    "Notas e Avaliação"
-                                )
+                                ).props(
+                                    "flat round dense size=sm color=amber-8"
+                                ).tooltip("Notas e Avaliação")
 
                                 with ui.button(icon="more_vert").props(
                                     "flat round dense size=sm color=slate-600"
@@ -583,7 +724,9 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
                                         ):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("edit", color="slate-700", size="xs")
+                                                ui.icon(
+                                                    "edit", color="slate-700", size="xs"
+                                                )
                                             with ui.item_section():
                                                 ui.label("Editar Cadastro")
 
@@ -595,9 +738,15 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
                                         ):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("assignment_late", color="red-7", size="xs")
+                                                ui.icon(
+                                                    "assignment_late",
+                                                    color="red-7",
+                                                    size="xs",
+                                                )
                                             with ui.item_section():
-                                                ui.label("Observações e Ocorrências (Anexos)")
+                                                ui.label(
+                                                    "Observações e Ocorrências (Anexos)"
+                                                )
 
                                         with ui.menu_item(
                                             on_click=lambda i=intern: open_meeting_dialog(
@@ -607,7 +756,11 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
                                         ):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("event_available", color="primary", size="xs")
+                                                ui.icon(
+                                                    "event_available",
+                                                    color="primary",
+                                                    size="xs",
+                                                )
                                             with ui.item_section():
                                                 ui.label("Reuniões de Supervisão")
 
@@ -620,7 +773,11 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
                                         ):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("pin_drop", color="green-7", size="xs")
+                                                ui.icon(
+                                                    "pin_drop",
+                                                    color="green-7",
+                                                    size="xs",
+                                                )
                                             with ui.item_section():
                                                 ui.label("Visitas Técnicas in loco")
 
@@ -633,18 +790,26 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                             )
                                         ):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("picture_as_pdf", color="red-7", size="xs")
+                                                ui.icon(
+                                                    "picture_as_pdf",
+                                                    color="red-7",
+                                                    size="xs",
+                                                )
                                             with ui.item_section():
                                                 ui.label("Relatório Individual (PDF)")
 
                                         ui.separator()
 
                                         with ui.menu_item(
-                                            on_click=lambda i=intern: toggle_intern_active(i)
+                                            on_click=lambda i=intern: toggle_intern_active(
+                                                i
+                                            )
                                         ):
                                             with ui.item_section().props("avatar"):
                                                 ui.icon(
-                                                    "person_off" if intern.is_active else "person_check",
+                                                    "person_off"
+                                                    if intern.is_active
+                                                    else "person_check",
                                                     color="amber-8",
                                                     size="xs",
                                                 )
@@ -656,10 +821,16 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                                                 )
 
                                         with ui.menu_item(
-                                            on_click=lambda i=intern: confirm_delete_intern(i)
+                                            on_click=lambda i=intern: confirm_delete_intern(
+                                                i
+                                            )
                                         ).classes("text-red-600"):
                                             with ui.item_section().props("avatar"):
-                                                ui.icon("delete_outline", color="red-6", size="xs")
+                                                ui.icon(
+                                                    "delete_outline",
+                                                    color="red-6",
+                                                    size="xs",
+                                                )
                                             with ui.item_section():
                                                 ui.label("Excluir Estagiário")
 
@@ -673,21 +844,32 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
             refresh_table()
 
         def confirm_delete_intern(intern: Intern):
-            with ui.dialog() as del_dialog, ui.card().classes("p-5 sm:p-6 rounded-2xl max-w-md w-full"):
+            with (
+                ui.dialog() as del_dialog,
+                ui.card().classes("p-5 sm:p-6 rounded-2xl max-w-md w-full"),
+            ):
                 with ui.row().classes("items-center gap-3 pb-2"):
-                    ui.avatar("warning_amber", color="red-1", text_color="red-7", size="md")
+                    ui.avatar(
+                        "warning_amber", color="red-1", text_color="red-7", size="md"
+                    )
                     with ui.column().classes("gap-0"):
-                        ui.label("Confirmar Exclusão").classes("text-base font-bold text-slate-900")
-                        ui.label("Esta ação removerá todo o histórico do aluno.").classes(
-                            "text-xs text-slate-500"
+                        ui.label("Confirmar Exclusão").classes(
+                            "text-base font-bold text-slate-900"
                         )
+                        ui.label(
+                            "Esta ação removerá todo o histórico do aluno."
+                        ).classes("text-xs text-slate-500")
 
                 ui.label(
                     f"Deseja realmente excluir permanentemente o estagiário '{intern.name}' (RA: {intern.registration_number})?"
                 ).classes("text-sm text-slate-700 py-2")
 
-                with ui.row().classes("w-full justify-end gap-2 pt-3 border-t border-slate-100"):
-                    ui.button("Cancelar", on_click=del_dialog.close).props("flat no-caps color=grey-7")
+                with ui.row().classes(
+                    "w-full justify-end gap-2 pt-3 border-t border-slate-100"
+                ):
+                    ui.button("Cancelar", on_click=del_dialog.close).props(
+                        "flat no-caps color=grey-7"
+                    )
 
                     def do_delete():
                         if intern.intern_id:
@@ -697,17 +879,29 @@ def render_interns_page(container: ServiceContainer, initial_filter: Optional[st
                             del_dialog.close()
                             refresh_table()
 
-                    ui.button("Excluir Permanentemente", icon="delete", on_click=do_delete).props(
-                        "unelevated no-caps color=negative"
-                    )
+                    ui.button(
+                        "Excluir Permanentemente", icon="delete", on_click=do_delete
+                    ).props("unelevated no-caps color=negative")
             del_dialog.open()
 
         # Connect filter handlers
-        search_input.on_value_change(lambda e: (state.update({"search": e.value or ""}), refresh_table()))
-        status_select.on_value_change(lambda e: (state.update({"status": e.value or "Todos"}), refresh_table()))
-        doc_filter_select.on_value_change(lambda e: (state.update({"doc_filter": e.value or "Todos"}), refresh_table()))
+        search_input.on_value_change(
+            lambda e: (state.update({"search": e.value or ""}), refresh_table())
+        )
+        status_select.on_value_change(
+            lambda e: (state.update({"status": e.value or "Todos"}), refresh_table())
+        )
+        doc_filter_select.on_value_change(
+            lambda e: (
+                state.update({"doc_filter": e.value or "Todos"}),
+                refresh_table(),
+            )
+        )
         venue_select.on_value_change(
-            lambda e: (state.update({"venue_id": int(e.value if e.value is not None else 0)}), refresh_table())
+            lambda e: (
+                state.update({"venue_id": int(e.value if e.value is not None else 0)}),
+                refresh_table(),
+            )
         )
 
         def clear_filters():

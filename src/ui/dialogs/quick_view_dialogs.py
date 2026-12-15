@@ -42,8 +42,11 @@ def open_intern_quick_view(
 
     attachments_dir = USER_DATA_ROOT / "attachments"
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-3xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-3xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         content_box = ui.column().classes("w-full gap-0")
 
@@ -96,9 +99,7 @@ def open_intern_quick_view(
             approved_docs = sum(
                 1 for d in docs if (d.status or "").lower() == "aprovado"
             )
-            pending_docs = [
-                d for d in docs if (d.status or "").lower() != "aprovado"
-            ]
+            pending_docs = [d for d in docs if (d.status or "").lower() != "aprovado"]
 
             incident_count = sum(
                 1 for o in observations if getattr(o, "is_incident", False)
@@ -128,7 +129,9 @@ def open_intern_quick_view(
                                         f"⚠️ {incident_count} Ocorrência(s)",
                                         color="red-6",
                                         text_color="white",
-                                    ).classes("text-[10px] font-bold px-2 py-0.5 rounded")
+                                    ).classes(
+                                        "text-[10px] font-bold px-2 py-0.5 rounded"
+                                    )
 
                             with ui.row().classes(
                                 "items-center gap-3 text-xs text-slate-300 flex-wrap"
@@ -142,8 +145,10 @@ def open_intern_quick_view(
 
                     with ui.row().classes("items-center gap-1.5 shrink-0"):
                         if fresh_intern.phone:
-                            wa_num = container.communication_service.format_whatsapp_number(
-                                fresh_intern.phone
+                            wa_num = (
+                                container.communication_service.format_whatsapp_number(
+                                    fresh_intern.phone
+                                )
                             )
                             if wa_num:
                                 ui.button(
@@ -173,9 +178,9 @@ def open_intern_quick_view(
                                 intern=fresh_intern,
                                 on_success=notify_and_refresh,
                             ),
-                        ).props(
-                            "flat round dense size=sm color=white"
-                        ).tooltip("Editar Cadastro")
+                        ).props("flat round dense size=sm color=white").tooltip(
+                            "Editar Cadastro"
+                        )
 
                         ui.button(icon="close", on_click=dialog.close).props(
                             "flat round dense size=sm color=grey-4"
@@ -190,17 +195,23 @@ def open_intern_quick_view(
                         "w-full sm:grid-cols-2 lg:grid-cols-4 gap-3"
                     ):
                         # Card 1: Meetings Attendance
-                        with ui.card().classes(
-                            "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-blue-400 transition-all gap-1 min-w-0"
-                        ).on(
-                            "click",
-                            lambda: open_meeting_dialog(
-                                intern=fresh_intern,
-                                service=container.meeting_service,
-                                on_close=notify_and_refresh,
-                            ),
+                        with (
+                            ui.card()
+                            .classes(
+                                "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-blue-400 transition-all gap-1 min-w-0"
+                            )
+                            .on(
+                                "click",
+                                lambda: open_meeting_dialog(
+                                    intern=fresh_intern,
+                                    service=container.meeting_service,
+                                    on_close=notify_and_refresh,
+                                ),
+                            )
                         ):
-                            with ui.row().classes("w-full justify-between items-center"):
+                            with ui.row().classes(
+                                "w-full justify-between items-center"
+                            ):
                                 ui.label("REUNIÕES").classes(
                                     "text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
@@ -217,18 +228,24 @@ def open_intern_quick_view(
                             ).classes("text-[11px] text-slate-500 font-medium")
 
                         # Card 2: Grades / Score
-                        with ui.card().classes(
-                            "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-amber-400 transition-all gap-1 min-w-0"
-                        ).on(
-                            "click",
-                            lambda: open_grade_dialog(
-                                intern=fresh_intern,
-                                criteria_service=container.criteria_service,
-                                grade_service=container.grade_service,
-                                on_success=notify_and_refresh,
-                            ),
+                        with (
+                            ui.card()
+                            .classes(
+                                "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-amber-400 transition-all gap-1 min-w-0"
+                            )
+                            .on(
+                                "click",
+                                lambda: open_grade_dialog(
+                                    intern=fresh_intern,
+                                    criteria_service=container.criteria_service,
+                                    grade_service=container.grade_service,
+                                    on_success=notify_and_refresh,
+                                ),
+                            )
                         ):
-                            with ui.row().classes("w-full justify-between items-center"):
+                            with ui.row().classes(
+                                "w-full justify-between items-center"
+                            ):
                                 ui.label("DESEMPENHO").classes(
                                     "text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
@@ -241,26 +258,32 @@ def open_intern_quick_view(
                             ).classes("text-[11px] text-slate-500 font-medium")
 
                         # Card 3: Documents
-                        with ui.card().classes(
-                            "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-emerald-400 transition-all gap-1 min-w-0"
-                        ).on(
-                            "click",
-                            lambda: open_document_dialog(
-                                intern=fresh_intern,
-                                service=container.document_service,
-                                on_close=notify_and_refresh,
-                            ),
+                        with (
+                            ui.card()
+                            .classes(
+                                "p-3.5 bg-white border border-slate-200/80 rounded-xl shadow-none cursor-pointer hover:border-emerald-400 transition-all gap-1 min-w-0"
+                            )
+                            .on(
+                                "click",
+                                lambda: open_document_dialog(
+                                    intern=fresh_intern,
+                                    service=container.document_service,
+                                    on_close=notify_and_refresh,
+                                ),
+                            )
                         ):
-                            with ui.row().classes("w-full justify-between items-center"):
+                            with ui.row().classes(
+                                "w-full justify-between items-center"
+                            ):
                                 ui.label("DOCUMENTOS").classes(
                                     "text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
                                 ui.icon("folder_open", size="16px").classes(
                                     "text-emerald-600"
                                 )
-                            ui.label(
-                                f"{approved_docs}/{total_docs} aprovados"
-                            ).classes("text-base font-extrabold text-slate-900")
+                            ui.label(f"{approved_docs}/{total_docs} aprovados").classes(
+                                "text-base font-extrabold text-slate-900"
+                            )
                             ui.label(
                                 "100% em dia"
                                 if not pending_docs and total_docs > 0
@@ -280,17 +303,23 @@ def open_intern_quick_view(
                             if incident_count > 0
                             else "border-slate-200/80 bg-white"
                         )
-                        with ui.card().classes(
-                            f"p-3.5 border {inc_border} rounded-xl shadow-none cursor-pointer hover:border-rose-400 transition-all gap-1 min-w-0"
-                        ).on(
-                            "click",
-                            lambda: open_observation_dialog(
-                                intern=fresh_intern,
-                                service=container.observation_service,
-                                on_close=notify_and_refresh,
-                            ),
+                        with (
+                            ui.card()
+                            .classes(
+                                f"p-3.5 border {inc_border} rounded-xl shadow-none cursor-pointer hover:border-rose-400 transition-all gap-1 min-w-0"
+                            )
+                            .on(
+                                "click",
+                                lambda: open_observation_dialog(
+                                    intern=fresh_intern,
+                                    service=container.observation_service,
+                                    on_close=notify_and_refresh,
+                                ),
+                            )
                         ):
-                            with ui.row().classes("w-full justify-between items-center"):
+                            with ui.row().classes(
+                                "w-full justify-between items-center"
+                            ):
                                 ui.label("OCORRÊNCIAS / OBS.").classes(
                                     "text-[10px] font-bold text-slate-400 tracking-wider"
                                 )
@@ -367,7 +396,9 @@ def open_intern_quick_view(
                                             ui.label(
                                                 f"Tel: {venue.supervisor_phone}"
                                             ).classes("text-[11px] text-slate-500")
-                                    with ui.row().classes("items-center gap-1 shrink-0"):
+                                    with ui.row().classes(
+                                        "items-center gap-1 shrink-0"
+                                    ):
                                         if venue.supervisor_phone:
                                             v_wa = container.communication_service.format_whatsapp_number(
                                                 venue.supervisor_phone
@@ -426,7 +457,9 @@ def open_intern_quick_view(
                                         text_color="amber-9"
                                         if fresh_intern.is_near_deadline
                                         else "blue-9",
-                                    ).classes("text-[10px] font-bold px-2 py-0.5 rounded")
+                                    ).classes(
+                                        "text-[10px] font-bold px-2 py-0.5 rounded"
+                                    )
 
                             with ui.row().classes(
                                 "w-full justify-between text-xs text-slate-700"
@@ -434,9 +467,9 @@ def open_intern_quick_view(
                                 ui.label(
                                     f"Período: {fresh_intern.formatted_start_date} a {fresh_intern.formatted_end_date}"
                                 ).classes("font-semibold")
-                                ui.label(f"{fresh_intern.time_progress_percent}%").classes(
-                                    "font-bold text-slate-500"
-                                )
+                                ui.label(
+                                    f"{fresh_intern.time_progress_percent}%"
+                                ).classes("font-bold text-slate-500")
 
                             ui.linear_progress(
                                 value=fresh_intern.time_progress_percent / 100.0,
@@ -473,7 +506,9 @@ def open_intern_quick_view(
                         ):
                             with ui.row().classes("items-center gap-1.5"):
                                 ui.icon("folder_shared", size="16px").classes(
-                                    "text-emerald-700" if not pending_docs and docs else "text-amber-600"
+                                    "text-emerald-700"
+                                    if not pending_docs and docs
+                                    else "text-amber-600"
                                 )
                                 ui.label("SITUAÇÃO DOCUMENTAL (OBRIGATÓRIOS)").classes(
                                     "text-xs font-bold text-slate-700 tracking-wider"
@@ -577,7 +612,9 @@ def open_intern_quick_view(
                                             ).classes("text-[10px] text-slate-400")
                                         ui.label(obs.observation).classes(
                                             "w-full text-xs text-slate-700 whitespace-pre-wrap break-words leading-relaxed"
-                                        ).style("overflow-wrap: anywhere; word-break: break-word;")
+                                        ).style(
+                                            "overflow-wrap: anywhere; word-break: break-word;"
+                                        )
                                         if att:
                                             ui.button(
                                                 "Baixar Documento Anexo",
@@ -618,7 +655,9 @@ def open_intern_quick_view(
                                     with ui.row().classes(
                                         "w-full min-w-0 p-2.5 rounded-lg bg-slate-50 border border-slate-200/70 items-start justify-between gap-2 no-wrap"
                                     ):
-                                        with ui.column().classes("gap-0.5 min-w-0 flex-1"):
+                                        with ui.column().classes(
+                                            "gap-0.5 min-w-0 flex-1"
+                                        ):
                                             ui.label(
                                                 m.meeting_topic or "Sem pauta"
                                             ).classes(
@@ -683,8 +722,11 @@ def open_venue_quick_view(
     if not venue.venue_id:
         return
 
-    with ui.dialog() as dialog, ui.card().classes(
-        "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+    with (
+        ui.dialog() as dialog,
+        ui.card().classes(
+            "w-full max-w-2xl p-0 rounded-2xl overflow-hidden shadow-2xl border border-slate-200"
+        ),
     ):
         content_box = ui.column().classes("w-full gap-0")
 
